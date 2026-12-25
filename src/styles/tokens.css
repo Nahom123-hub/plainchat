@@ -1,12 +1,16 @@
 html[data-plainchat="on"] {
-  --pc-font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+  --pc-font-sans: -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI",
+    Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol";
   --pc-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
     monospace;
   --pc-text-size: 16px;
   --pc-text-line: 26px;
+  --pc-item-line: 26.4px;
   --pc-ui-size: 14px;
   --pc-ui-line: 20px;
+  --pc-legal-size: 12px;
+  --pc-legal-line: 16px;
+  --pc-legal-spacing: -0.1px;
   --pc-code-size: 14px;
   --pc-code-line: 20px;
   --pc-title-size: 24px;
@@ -17,13 +21,20 @@ html[data-plainchat="on"] {
   --pc-column-width: 768px;
   --pc-item-height: 36px;
   --pc-item-padding: 8px 10px;
-  --pc-item-radius: 8px;
+  --pc-item-gap: 6px;
+  --pc-item-icon: 20px;
+  --pc-sidebar-width: 260px;
   --pc-control-size: 36px;
+  --pc-button-height: 44px;
+  --pc-button-spacing: -0.08px;
   --pc-pill-radius: 9999px;
   --pc-pill-inset: 12px;
   --pc-composer-radius: 28px;
+  --pc-composer-inset: 7px;
+  --pc-composer-gap: 8px;
+  --pc-heading-gap: 34px;
   --pc-bubble-radius: 22px;
-  --pc-bubble-padding: 9.75px 16px;
+  --pc-bubble-padding: 10px 16px;
   --pc-bubble-width: 70%;
   --pc-card-radius: 16px;
   --pc-focus-ring: 2px solid #3a83f7;
@@ -37,17 +48,23 @@ html[data-plainchat="on"] {
 }
 
 html[data-plainchat="on"][data-plainchat-theme="light"] {
+  --pc-item-radius: 10px;
+  --pc-item-spacing: -0.15px;
+  --pc-input-size: 17px;
   --pc-bg: #fcfcfc;
   --pc-sidebar-bg: #fcfcfc;
-  --pc-sidebar-line: #e8e8e8;
+  --pc-sidebar-line: #0000001a;
   --pc-text: #0d0d0d;
   --pc-row-text: #0d0d0d;
   --pc-muted: #5d5d5d;
+  --pc-placeholder: #8f8f8f;
+  --pc-legal: #5d5d5d;
+  --pc-icon: #5d5d5d;
   --pc-hover: #e8e8e8;
   --pc-active: #efefef;
   --pc-composer-bg: #ffffff;
-  --pc-composer-line: #e0e0e0;
-  --pc-composer-shadow: 0 2px 8px #0000000a, 0 4px 80px 8px #00000006;
+  --pc-composer-line: #0000001a;
+  --pc-composer-shadow: 0 0 0 1px #0000000a, 0 2px 8px #0000000a, 0 4px 80px 8px #00000006;
   --pc-composer-hover: #f3f3f3;
   --pc-send-bg: #3a83f7;
   --pc-send-text: #ffffff;
@@ -68,17 +85,23 @@ html[data-plainchat="on"][data-plainchat-theme="light"] {
 }
 
 html[data-plainchat="on"][data-plainchat-theme="dark"] {
+  --pc-item-radius: 8px;
+  --pc-item-spacing: 0px;
+  --pc-input-size: 16px;
   --pc-bg: #000000;
   --pc-sidebar-bg: #000000;
   --pc-sidebar-line: #131313;
   --pc-text: #ededed;
   --pc-row-text: #bebebe;
   --pc-muted: #afafaf;
-  --pc-hover: #212121;
+  --pc-placeholder: #afafaf;
+  --pc-legal: #cdcdcd;
+  --pc-icon: #cdcdcd;
+  --pc-hover: #414141a6;
   --pc-active: #1a1a1a;
   --pc-composer-bg: #303030;
   --pc-composer-line: #3c3c3c;
-  --pc-composer-shadow: none;
+  --pc-composer-shadow: inset 0 0 1px #ffffff33;
   --pc-composer-hover: #414141;
   --pc-send-bg: #2c67c5;
   --pc-send-text: #ffffff;
