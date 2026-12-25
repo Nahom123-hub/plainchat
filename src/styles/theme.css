@@ -599,3 +599,498 @@ html[data-plainchat="on"] :is([data-pc-region="sidebarItem"], [data-pc-region="p
 html[data-plainchat="on"] :is([data-pc-region="sidebarItem"], [data-pc-region="primaryButton"], [data-pc-region="button"]):focus-visible {
   outline-offset: 2px !important;
 }
+
+html[data-plainchat="on"] infinite-scroller.chat-history:has(> .conversation-container) {
+  scrollbar-gutter: stable both-edges !important;
+  gap: var(--pc-turn-gap) !important;
+  padding-inline: 0 !important;
+}
+
+html[data-plainchat="on"] .conversation-container[data-pc-region="chatColumn"] {
+  width: calc(100% - 32px) !important;
+}
+
+html[data-plainchat="on"] .conversation-container :is(user-query, model-response, thinking-dots-animation, thinking-overlay) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html[data-plainchat="on"] model-response :is(.response-container-header, .response-container-footer, .response-footer) {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+}
+
+html[data-plainchat="on"] .conversation-container user-query {
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content {
+  --line-height: 100px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content > .user-query-container {
+  --line-height: var(--pc-text-line) !important;
+  --max-lines-for-collapse-count: var(--pc-bubble-lines) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content > .user-query-container {
+  width: 100% !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-content {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-bubble-anchor {
+  width: 100% !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-text {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: inherit !important;
+  line-height: var(--pc-text-line) !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-text.collapsed {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: var(--pc-bubble-lines) !important;
+  max-height: calc(var(--pc-bubble-lines) * var(--pc-text-line)) !important;
+  overflow: hidden !important;
+  animation: none !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-text:not(.collapsed) {
+  max-height: none !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-text :is(.query-text-line, .query-bullet-item, .query-numbered-item) {
+  font: inherit !important;
+  line-height: inherit !important;
+}
+
+html[data-plainchat="on"] user-query-content :is(.query-bullet-list, .query-numbered-list) {
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+html[data-plainchat="on"] user-query-content :is(.query-bullet-item, .query-numbered-item) {
+  margin-block: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-bullet-item::before {
+  content: "\2022\00a0" !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-numbered-item::before {
+  content: counter(list-item) ".\00a0" !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-text.has-luminous-collapse-spacer :is(.query-text-line, .query-bullet-item, .query-numbered-item):last-child::after {
+  content: none !important;
+}
+
+html[data-plainchat="on"] user-query-content .luminous-toggle-container {
+  position: static !important;
+  display: flex !important;
+  width: auto !important;
+  height: var(--pc-bubble-more-line) !important;
+  margin-block-start: var(--pc-bubble-more-gap) !important;
+}
+
+html[data-plainchat="on"] user-query-content button.luminous-toggle-button {
+  position: static !important;
+  display: flex !important;
+  justify-content: flex-start !important;
+  width: auto !important;
+  height: var(--pc-bubble-more-line) !important;
+  padding: 0 !important;
+  transform: none !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: var(--pc-text-size) !important;
+  line-height: var(--pc-bubble-more-line) !important;
+}
+
+html[data-plainchat="on"] user-query-content button.luminous-toggle-button :is(.mat-mdc-button-touch-target, .mat-mdc-button-persistent-ripple) {
+  display: none !important;
+}
+
+html[data-plainchat="on"] user-query-content .luminous-toggle-pill {
+  gap: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+
+html[data-plainchat="on"] user-query-content .luminous-toggle-pill::before {
+  content: "Show more" !important;
+}
+
+html[data-plainchat="on"] user-query-content button[aria-expanded="true"] .luminous-toggle-pill::before {
+  content: "Show less" !important;
+}
+
+html[data-plainchat="on"] user-query-content .luminous-toggle-pill :is(gem-icon, mat-icon) {
+  width: 24px !important;
+  height: 24px !important;
+  color: inherit !important;
+  font-size: 24px !important;
+  line-height: 24px !important;
+}
+
+html[data-plainchat="on"] user-query-content .luminous-toggle-pill gem-icon {
+  margin-block: -3px 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content .luminous-actions-container {
+  box-sizing: border-box !important;
+  height: calc(var(--pc-answer-gap) - 4px) !important;
+  margin: 4px 0 0 !important;
+  padding: 0 4px !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-content:last-child {
+  margin-block-end: var(--pc-answer-gap) !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-content + .luminous-actions-container gem-icon-button,
+html[data-plainchat="on"] user-query-content .query-content + .luminous-actions-container gem-icon-button button,
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-actions .buttons-container-v2 gem-icon-button,
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-actions .buttons-container-v2 gem-icon-button button {
+  --mat-icon-button-state-layer-size: var(--pc-action-size) !important;
+  box-sizing: border-box !important;
+  width: var(--pc-action-size) !important;
+  min-width: 0 !important;
+  height: var(--pc-action-size) !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-content + .luminous-actions-container gem-icon-button button,
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-actions .buttons-container-v2 gem-icon-button button {
+  color: var(--pc-muted) !important;
+}
+
+html[data-plainchat="on"] user-query-content .query-content + .luminous-actions-container gem-icon-button :is(gem-icon, mat-icon),
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-actions .buttons-container-v2 gem-icon-button :is(gem-icon, mat-icon) {
+  width: var(--pc-action-icon) !important;
+  height: var(--pc-action-icon) !important;
+  color: inherit !important;
+  font-size: var(--pc-action-icon) !important;
+  line-height: var(--pc-action-icon) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-actions .buttons-container-v2 .more-menu-button-container gem-icon-button mat-icon {
+  font-size: 20px !important;
+}
+
+html[data-plainchat="on"] message-actions {
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] message-actions .actions-container-v2 {
+  min-height: 0 !important;
+  margin: 12px 0 0 -6px !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] message-actions .buttons-container-v2 {
+  gap: 0 !important;
+}
+
+html[data-plainchat="on"] message-actions .buttons-container-v2::before {
+  display: none !important;
+}
+
+html[data-plainchat="on"] model-response :is(.response-container, .response-container-content, .response-container-footer) {
+  padding-block: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown > * {
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: var(--pc-text-size) !important;
+  line-height: var(--pc-text-line) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: var(--pc-section-gap) var(--pc-section-inner) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(h1, h2, h3, h4, h5, h6):first-child {
+  margin-block-start: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(h1, h2, h3, h4, h5, h6) + p:has(+ :is(ul, ol)) {
+  margin-block-end: var(--pc-section-inner) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(ul, ol):not([role]) {
+  margin-block-start: 0 !important;
+  padding-inline-start: var(--pc-bullet-indent) !important;
+  list-style-type: disc !important;
+  counter-reset: revert !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown ol:not([role]) {
+  padding-inline-start: var(--pc-number-indent) !important;
+  list-style-type: decimal !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(ul, ol):not([role]) > li {
+  padding-inline-start: var(--pc-marker-gap) !important;
+  counter-increment: revert !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(ul, ol):not([role]) > li::before {
+  content: none !important;
+  display: none !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(ul, ol):not([role]) > li::marker {
+  content: normal !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown ol:not([role]) > li::marker {
+  font-weight: 700 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown ol:not([role]) > :is(li, li > p) {
+  line-height: var(--pc-text-line) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown blockquote {
+  margin-inline: 0 !important;
+  padding-inline: 16px 0 !important;
+  font-family: var(--pc-font-sans) !important;
+  font-style: normal !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown blockquote::before {
+  display: none !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block {
+  position: relative !important;
+  display: block !important;
+  margin-block: 0 var(--pc-block-gap) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(.table-block, .table-content-wrapper, .table-content) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-inline: 0 !important;
+  border-radius: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block table {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(th, td)::after {
+  display: none !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(th, td):last-child {
+  padding-inline-end: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(thead, tr.header-row) :is(th, td) {
+  border-bottom-color: var(--pc-line-strong) !important;
+  font-weight: 600 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block .table-footer {
+  position: absolute !important;
+  inset-block-start: 2px !important;
+  inset-inline-end: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  transition: var(--pc-transition) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block:is(:hover, :focus-within) .table-footer {
+  opacity: 1 !important;
+}
+
+@media (hover: none) {
+  html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block .table-footer {
+    opacity: 1 !important;
+  }
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block .table-footer gem-icon-button,
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block .table-footer gem-icon-button button {
+  --mat-icon-button-state-layer-size: var(--pc-action-size) !important;
+  width: var(--pc-action-size) !important;
+  height: var(--pc-action-size) !important;
+  padding: 0 !important;
+  background-color: var(--pc-bg) !important;
+  color: var(--pc-muted) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] code-block .code-block {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  margin: 0 0 var(--pc-block-gap) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] code-block .formatted-code-block-internal-container {
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] code-block .code-block-decoration {
+  position: static !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 8px 8px 0 16px !important;
+  background: transparent !important;
+  color: var(--pc-text) !important;
+  font-size: var(--pc-ui-size) !important;
+  font-weight: 400 !important;
+  line-height: var(--pc-ui-line) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] code-block .code-block-decoration gem-icon-button button {
+  color: var(--pc-muted) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] code-block pre {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] code-block code.code-container {
+  padding: 8px 16px 16px !important;
+  color: var(--pc-text) !important;
+}
+
+html[data-plainchat="on"] follow-up .follow-up-container {
+  align-items: flex-start !important;
+  gap: 12px !important;
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] follow-up .follow-up-text {
+  color: var(--pc-text) !important;
+  font: inherit !important;
+  font-size: var(--pc-text-size) !important;
+  font-weight: 400 !important;
+  line-height: var(--pc-text-line) !important;
+  letter-spacing: normal !important;
+}
+
+html[data-plainchat="on"] follow-up .follow-up-button-container {
+  align-self: flex-start !important;
+  justify-content: flex-start !important;
+}
+
+html[data-plainchat="on"] follow-up .follow-up-container button.follow-up-button[data-pc-region="button"] {
+  height: var(--pc-control-size) !important;
+  min-height: 0 !important;
+  gap: 6px !important;
+  padding-inline: 12px !important;
+  background: transparent !important;
+  font-weight: 400 !important;
+}
+
+html[data-plainchat="on"] follow-up button.follow-up-button:hover {
+  background: var(--pc-button-hover) !important;
+}
+
+html[data-plainchat="on"] follow-up button.follow-up-button::before {
+  display: none !important;
+}
+
+html[data-plainchat="on"] input-container.input-gradient.input-gradient-overlay,
+html[data-plainchat="on"] input-container.input-gradient {
+  background: linear-gradient(transparent 34px, var(--pc-bg) 34px) !important;
+}
+
+html[data-plainchat="on"] input-container.input-gradient .capabilities-disclaimer {
+  margin-inline: 0 !important;
+}
+
+html[data-plainchat="on"] input-container.input-gradient::before {
+  background: none !important;
+}
+
+html[data-plainchat="on"] input-container.input-gradient hallucination-disclaimer p,
+html[data-plainchat="on"] input-container.input-gradient hallucination-disclaimer p a.footer-privacy-notice-link {
+  color: var(--pc-muted) !important;
+  font-size: var(--pc-legal-size) !important;
+  line-height: var(--pc-legal-line) !important;
+  text-align: center !important;
+}
+
+html[data-plainchat="on"] input-container.input-gradient > back-to-bottom-fab {
+  bottom: calc(100% + var(--pc-jump-gap)) !important;
+}
+
+html[data-plainchat="on"] button.back-to-bottom-fab {
+  box-sizing: border-box !important;
+  width: var(--pc-jump-size) !important;
+  height: var(--pc-jump-size) !important;
+  border: 1px solid var(--pc-jump-line) !important;
+  background: var(--pc-jump-bg) !important;
+  box-shadow: none !important;
+  color: var(--pc-text) !important;
+}
+
+html[data-plainchat="on"] button.back-to-bottom-fab:hover {
+  background: var(--pc-composer-hover) !important;
+}
+
+html[data-plainchat="on"] button.back-to-bottom-fab mat-icon {
+  color: inherit !important;
+  font-size: 20px !important;
+}
+
+html[data-plainchat="on"] :is(model-response, user-query) :is(p, li, h1, h2, h3, h4, h5, h6, strong, b, em, i, th, td, blockquote, a, span, .markdown, .query-text, .follow-up-text):not(pre *, code *, .katex *, mat-icon, [class*="icon" i], [class*="symbol" i]) {
+  font-variation-settings: normal !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown response-element {
+  margin-block: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown response-element:has(> :is(table-block, code-block, follow-up)),
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown code-block {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  padding-inline: 0 !important;
+}

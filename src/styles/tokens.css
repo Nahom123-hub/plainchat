@@ -37,6 +37,20 @@ html[data-plainchat="on"] {
   --pc-bubble-padding: 10px 16px;
   --pc-bubble-width: 70%;
   --pc-card-radius: 16px;
+  --pc-bubble-lines: 20;
+  --pc-bubble-more-gap: 12px;
+  --pc-bubble-more-line: 22px;
+  --pc-turn-gap: 12px;
+  --pc-answer-gap: 53px;
+  --pc-section-gap: 16px;
+  --pc-section-inner: 4px;
+  --pc-bullet-indent: 26px;
+  --pc-number-indent: 27px;
+  --pc-marker-gap: 6px;
+  --pc-action-size: 32px;
+  --pc-action-icon: 24px;
+  --pc-jump-size: 32px;
+  --pc-jump-gap: 16px;
   --pc-focus-ring: 2px solid #3a83f7;
   --pc-transition: background-color 150ms ease, opacity 150ms ease;
 }
@@ -82,6 +96,8 @@ html[data-plainchat="on"][data-plainchat-theme="light"] {
   --pc-line: #0d0d0d1a;
   --pc-line-strong: #0d0d0d26;
   --pc-link: #2c67c5;
+  --pc-jump-bg: #ffffff;
+  --pc-jump-line: #0000001a;
 }
 
 html[data-plainchat="on"][data-plainchat-theme="dark"] {
@@ -119,4 +135,6 @@ html[data-plainchat="on"][data-plainchat-theme="dark"] {
   --pc-line: #ffffff1f;
   --pc-line-strong: #ffffff33;
   --pc-link: #63a8f8;
+  --pc-jump-bg: #000000;
+  --pc-jump-line: #ffffff26;
 }
