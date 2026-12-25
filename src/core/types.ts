@@ -1,5 +1,10 @@
 export const REGIONS = [
   'decoration',
+  'composerMenu',
+  'menu',
+  'menuItem',
+  'menuHint',
+  'menuShortcut',
   'sidebar',
   'sidebarItem',
   'heading',
@@ -11,6 +16,7 @@ export const REGIONS = [
   'primaryButton',
   'iconButton',
   'button',
+  'menuTrigger',
   'codeBlock',
   'link',
   'page',
@@ -18,7 +24,7 @@ export const REGIONS = [
 
 export type Region = (typeof REGIONS)[number];
 
-export type RegionSelectors = Record<Region, readonly string[]>;
+export type RegionSelectors = Partial<Record<Region, readonly string[]>>;
 
 export interface Detection {
   readonly view: string;

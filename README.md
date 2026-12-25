@@ -43,3 +43,7 @@ Plainchat runs only on claude.ai, gemini.google.com and www.google.com. It store
 ## Add a site
 
 Copy a folder in `src/sites`, list it in `src/sites/index.ts`, and add its address to `public/manifest.json`.
+
+## Icons
+
+Replacement icons are from Lucide, under the ISC licence. See `public/licenses/lucide.txt`.

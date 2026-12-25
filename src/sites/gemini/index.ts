@@ -1,10 +1,13 @@
 import { REGIONS, type RegionSelectors, type SiteAdapter } from '../../core/types';
+import { MENU_SELECTORS } from './menu-selectors';
 import { GEMINI_SELECTORS } from './selectors';
 import { SHELL_SELECTORS } from './shell-selectors';
 
-const regions = Object.fromEntries(
-  REGIONS.map((region) => [region, [...GEMINI_SELECTORS[region], ...SHELL_SELECTORS[region]]]),
-) as unknown as RegionSelectors;
+const SOURCES: readonly RegionSelectors[] = [GEMINI_SELECTORS, SHELL_SELECTORS, MENU_SELECTORS];
+
+const regions: RegionSelectors = Object.fromEntries(
+  REGIONS.map((region) => [region, SOURCES.flatMap((source) => source[region] ?? [])]),
+);
 
 export const geminiAdapter: SiteAdapter = {
   id: 'gemini',

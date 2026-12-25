@@ -1094,3 +1094,626 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .m
   width: 100% !important;
   padding-inline: 0 !important;
 }
+
+html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper) {
+  grid-template: "banner banner banner" auto "file-preview file-preview file-preview" auto "text-input text-input text-input" auto "leading-actions . trailing-actions" auto / auto minmax(0, 1fr) auto !important;
+  row-gap: 0 !important;
+  animation: pc-attach var(--pc-grow) !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper) > .attachment-preview-wrapper {
+  align-items: flex-start !important;
+  gap: 8px !important;
+  max-height: calc(var(--pc-attach) * 130px) !important;
+  margin: calc(var(--pc-attach) * 4px) calc(-1 * var(--pc-composer-inset)) 0 !important;
+  padding: 0 11px !important;
+  opacity: var(--pc-attach) !important;
+  scrollbar-width: none !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper) > :is(.single-line-format, .text-input-field_textarea-wrapper) {
+  box-sizing: border-box !important;
+  align-items: flex-start !important;
+  min-height: calc(36px + var(--pc-attach) * var(--pc-attach-room)) !important;
+  margin: 0 !important;
+  padding-block: calc(6px + var(--pc-attach) * 20px) calc(6px + var(--pc-attach) * 9px) !important;
+  padding-inline: calc(52px - var(--pc-attach) * 42px) 10px !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper) > :is(.leading-actions-wrapper, .trailing-actions-wrapper) {
+  margin-block-start: calc((var(--pc-attach) - 1) * var(--pc-control-size)) !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper) > .trailing-actions-wrapper {
+  align-self: flex-end !important;
+}
+
+html[data-plainchat="on"] .input-area-container.is-zero-state {
+  --pc-attach-room: 57px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .file-preview-container {
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment.gem-attachment-tile {
+  width: var(--pc-thumb) !important;
+  height: var(--pc-thumb) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview :is(gem-media-attachment, gem-attachment).gem-attachment-tile mat-basic-chip {
+  overflow: hidden !important;
+  isolation: isolate !important;
+  border: 0 !important;
+  border-radius: var(--pc-card-radius) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment.gem-attachment-tile mat-basic-chip {
+  background: transparent !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment .gem-attachment-style-img {
+  border-radius: inherit !important;
+  object-fit: cover !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment mat-basic-chip:has(.gem-attachment-content.loading) .gem-attachment-style-img {
+  filter: brightness(0.6) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview mat-spinner {
+  position: relative !important;
+  width: 24px !important;
+  height: 24px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview mat-spinner > * {
+  display: none !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview mat-spinner::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  box-sizing: border-box !important;
+  border: 3px solid #ffffff40 !important;
+  border-bottom-color: #ffffff !important;
+  border-radius: 50% !important;
+  animation: pc-spin 900ms linear infinite !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile .gem-attachment-action-buttons {
+  position: absolute !important;
+  inset-block-start: 0 !important;
+  inset-inline-end: 0 !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile gem-icon-button.gem-attachment-close-button,
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile gem-icon-button.gem-attachment-close-button button {
+  --mat-icon-button-state-layer-size: 20px !important;
+  box-sizing: border-box !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: var(--pc-primary-bg) !important;
+  color: var(--pc-primary-text) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile gem-icon-button.gem-attachment-close-button {
+  box-shadow: 0 0 0 1px #00000033 !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile gem-icon-button.gem-attachment-close-button :is(gem-icon, mat-icon) {
+  width: 14px !important;
+  height: 14px !important;
+  color: inherit !important;
+  font-size: 14px !important;
+  line-height: 14px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile gem-icon-button.gem-attachment-close-button[hidden] {
+  display: none !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview :is(gem-media-attachment, gem-attachment).gem-attachment-tile mat-basic-chip::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  border: 1px solid var(--pc-file-line) !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile {
+  width: var(--pc-thumb) !important;
+  height: var(--pc-thumb) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile mat-basic-chip {
+  background: var(--pc-file-bg) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-content {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile .gem-attachment-text {
+  display: block !important;
+  width: auto !important;
+  position: absolute !important;
+  inset: auto 0 0 !important;
+  box-sizing: border-box !important;
+  height: 32px !important;
+  background: var(--pc-file-strip) !important;
+  padding: 0 11px 0 29px !important;
+  overflow: hidden !important;
+  color: var(--pc-file-text) !important;
+  font-size: var(--pc-legal-size) !important;
+  font-variation-settings: normal !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  line-height: 32px !important;
+  text-align: start !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview .gem-attachment-tile .gem-attachment-text::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-block-start: 9px !important;
+  inset-inline-start: 9px !important;
+  color: var(--pc-muted) !important;
+  inline-size: 14px !important;
+  block-size: 14px !important;
+  background: currentcolor !important;
+  clip-path: path(evenodd, "M2.5 0.5h6l3.5 3.5v9.5h-9.5zM3.7 1.7v10.6h7.1V5H7.5V1.7z") !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile.gem-attachment-loading-error .gem-attachment-text {
+  color: var(--gem-sys-color--error) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile :is(.gem-attachment-extension-label, .gem-attachment-icon) {
+  position: absolute !important;
+  inset: 0 0 32px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  color: var(--pc-muted) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-extension-label {
+  font-size: var(--pc-legal-size) !important;
+  font-variation-settings: normal !important;
+  font-weight: 600 !important;
+  line-height: var(--pc-legal-line) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-extension-label::before {
+  content: "" !important;
+  width: 36px !important;
+  height: 36px !important;
+  background: currentcolor !important;
+  clip-path: path(evenodd, "M7 2h14l8 8v24H7zM9 4v28h18V12h-8V4z") !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-icon :is(mat-icon, img) {
+  width: 36px !important;
+  height: 36px !important;
+  font-size: 36px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile:has(.gem-attachment-content.loading) mat-basic-chip {
+  background: linear-gradient(90deg, var(--pc-file-bg) 30%, var(--pc-file-glow) 50%, var(--pc-file-bg) 70%) var(--pc-band) 0 / 200% 100% !important;
+  animation: pc-shimmer 1.6s linear infinite !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-content.loading::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: auto 0 0 !important;
+  box-sizing: border-box !important;
+  height: 32px !important;
+  background: var(--pc-file-strip) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-content.loading::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-block-end: 12px !important;
+  inset-inline-start: 29px !important;
+  width: 64px !important;
+  height: 8px !important;
+  border-radius: 4px !important;
+  background: var(--pc-file-glow) !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-content.loading mat-spinner {
+  position: absolute !important;
+  inset-block-end: 9px !important;
+  inset-inline-start: 9px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-content.loading mat-spinner::before {
+  inset: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  color: var(--pc-muted) !important;
+  animation: none !important;
+  inline-size: 14px !important;
+  block-size: 14px !important;
+  background: currentcolor !important;
+  clip-path: path(evenodd, "M2.5 0.5h6l3.5 3.5v9.5h-9.5zM3.7 1.7v10.6h7.1V5H7.5V1.7z") !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile .gem-attachment-close-button {
+  position: absolute !important;
+  inset-block-start: 6px !important;
+  inset-inline-end: 6px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment.gem-attachment-tile .gem-attachment-content {
+  inset: 0 !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment.gem-attachment-tile .gem-attachment-action-buttons {
+  inset-block-start: 6px !important;
+  inset-inline-end: 6px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment.gem-attachment-tile mat-basic-chip:has(.gem-attachment-text) .gem-attachment-style-img {
+  height: 90px !important;
+  border-radius: 0 !important;
+  object-position: top !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-media-attachment.gem-attachment-tile mat-basic-chip:has(.gem-attachment-text) .gem-attachment-scrim-lm {
+  display: none !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper .gem-attachment-content.loading) button.input-area-switch {
+  opacity: 0.5 !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper .gem-attachment-content.loading) [data-pc-region="primaryButton"] {
+  opacity: 1 !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-carousel {
+  width: 100% !important;
+  margin: 0 0 8px !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-carousel .scrollable-area {
+  max-width: 100% !important;
+  gap: 8px !important;
+  margin-inline-start: auto !important;
+}
+
+html[data-plainchat="on"] user-query-content .user-query-container > .file-preview-container {
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .file-preview-container {
+  width: var(--pc-sent-thumb) !important;
+  height: var(--pc-sent-thumb) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: none !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .file-preview-container :is(.preview-image-button, .preview-video-button) {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  border-radius: inherit !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .file-preview-container .preview-image {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  object-fit: cover !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-container {
+  position: relative !important;
+  box-sizing: border-box !important;
+  width: 240px !important;
+  height: 56px !important;
+  border-radius: var(--pc-card-radius) !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file {
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template: "icon name" auto "icon kind" auto / auto minmax(0, 1fr) !important;
+  align-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 14px !important;
+  border: 1px solid var(--pc-card-line) !important;
+  border-radius: inherit !important;
+  background: var(--pc-card-bg) !important;
+  text-align: start !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .luminous-file-icon {
+  grid-area: icon !important;
+  margin-inline-end: 10px !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file .filename-label {
+  display: block !important;
+  grid-area: name !important;
+  overflow: hidden !important;
+  color: var(--pc-text) !important;
+  font-size: var(--pc-ui-size) !important;
+  font-variation-settings: normal !important;
+  font-weight: 600 !important;
+  line-height: var(--pc-ui-line) !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file .extension-label {
+  position: static !important;
+  grid-area: kind !important;
+  color: var(--pc-muted) !important;
+  font-size: var(--pc-legal-size) !important;
+  line-height: var(--pc-legal-line) !important;
+}
+
+html[data-plainchat="on"] .conversation-container thinking-dots-animation,
+html[data-plainchat="on"] :is(pending-request, pending-response) .response-container-header bard-avatar {
+  align-self: flex-start !important;
+  display: block !important;
+  width: var(--pc-text-line) !important;
+  height: var(--pc-text-line) !important;
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] .conversation-container thinking-dots-animation > *,
+html[data-plainchat="on"] :is(pending-request, pending-response) .response-container-header bard-avatar > * {
+  display: none !important;
+}
+
+html[data-plainchat="on"] .conversation-container thinking-overlay.enable-luminous-fast-follows:has(> .thinking-container):not(:has(> .leading-status-icon)) {
+  gap: 12px !important;
+}
+
+html[data-plainchat="on"] .conversation-container thinking-dots-animation::before,
+html[data-plainchat="on"] .conversation-container thinking-overlay.enable-luminous-fast-follows:has(> .thinking-container):not(:has(> .leading-status-icon))::before,
+html[data-plainchat="on"] :is(pending-request, pending-response) .response-container-header bard-avatar::before {
+  content: "" !important;
+  display: block !important;
+  flex: none !important;
+  box-sizing: border-box !important;
+  width: 12px !important;
+  height: 12px !important;
+  margin: 5px 0 0 2px !important;
+  border-radius: 50% !important;
+  background: var(--pc-send-bg) !important;
+  animation: pc-pulse 1.4s ease-in-out infinite !important;
+}
+
+html[data-plainchat="on"] .conversation-container thinking-overlay.enable-luminous-fast-follows:has(> .thinking-container):not(:has(> .leading-status-icon))::before {
+  margin-block-start: 7px !important;
+}
+
+html[data-plainchat="on"] .conversation-container thinking-overlay .thinking-container {
+  color: var(--pc-muted) !important;
+  font-size: var(--pc-text-size) !important;
+  line-height: var(--pc-text-line) !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts .model-thoughts {
+  margin: 0 0 var(--pc-block-gap) !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts .thoughts-header {
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts button.thoughts-header-button {
+  width: auto !important;
+  min-width: 0 !important;
+  height: var(--pc-text-line) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts button.thoughts-header-button :is(.mat-mdc-button-persistent-ripple, .mat-ripple, .mat-mdc-button-touch-target) {
+  display: none !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts button.thoughts-header-button :is(.mdc-button__label, .thoughts-header-button-content, .thoughts-header-button-label, .thoughts-header-button-label > span) {
+  color: var(--pc-muted) !important;
+  font-size: var(--pc-text-size) !important;
+  font-variation-settings: normal !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  line-height: var(--pc-text-line) !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts button.thoughts-header-button:hover :is(.mdc-button__label, .thoughts-header-button-content, .thoughts-header-button-label, .thoughts-header-button-label > span) {
+  color: var(--pc-text) !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts .thoughts-header-button-icons {
+  display: flex !important;
+  padding: 0 !important;
+  margin-inline-start: 4px !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts mat-icon.thoughts-header-button-icon {
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  color: inherit !important;
+  font-size: 20px !important;
+  line-height: 20px !important;
+  transform: rotate(-90deg) !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts button[aria-expanded="true"] mat-icon.thoughts-header-button-icon {
+  transform: rotate(180deg) !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts :is(.thoughts-content, .preview-sentence) {
+  margin-inline-start: 0 !important;
+  font-style: normal !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts :is(.preview-sentence, .markdown, .markdown p, .markdown li) {
+  color: var(--pc-muted) !important;
+}
+
+html[data-plainchat="on"] model-response model-thoughts .message-container {
+  margin-block-start: 8px !important;
+  border-inline-start: 2px solid var(--pc-line-strong) !important;
+  padding-inline-start: 16px !important;
+}
+
+html[data-plainchat="on"] model-response .thoughts-content {
+  gap: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-block {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding-block: var(--pc-math-gap) !important;
+  overflow: auto hidden !important;
+  scrollbar-width: thin !important;
+  color: var(--pc-text) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-block + p {
+  margin-block-start: 10px !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown p:has(+ .math-block) {
+  margin-block-end: 3px !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-block .katex-display {
+  width: max-content !important;
+  min-width: 100% !important;
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-block .katex {
+  color: inherit !important;
+  font-size: 19.36px !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-inline .katex {
+  color: inherit !important;
+  font-size: 1.21em !important;
+  line-height: 1 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip .source-inline-chip-container {
+  margin: 0 0 0 4px !important;
+  vertical-align: baseline !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button {
+  height: auto !important;
+  margin-block: -4px !important;
+  padding: 1px 8px !important;
+  border: 0 !important;
+  border-radius: var(--pc-pill-radius) !important;
+  background: var(--pc-pill-bg) !important;
+  color: var(--pc-muted) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button:hover {
+  background: var(--pc-hover) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button :is(.source-label-container, .source-title, .source-count, .button-label) {
+  color: inherit !important;
+  font-size: var(--pc-legal-size) !important;
+  font-variation-settings: normal !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  line-height: 18px !important;
+}
+
+@property --pc-attach {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@keyframes pc-attach {
+  from {
+    --pc-attach: 0;
+  }
+}
+
+@keyframes pc-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@property --pc-band {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+
+@keyframes pc-shimmer {
+  from {
+    --pc-band: 150%;
+  }
+
+  to {
+    --pc-band: -50%;
+  }
+}
+
+@keyframes pc-pulse {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-plainchat="on"] input-area-v2 .text-input-field:has(> .attachment-preview-wrapper),
+  html[data-plainchat="on"] uploader-file-preview mat-spinner::before,
+  html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile:has(.gem-attachment-content.loading) mat-basic-chip,
+  html[data-plainchat="on"] .conversation-container thinking-dots-animation::before,
+  html[data-plainchat="on"] .conversation-container thinking-overlay.enable-luminous-fast-follows:has(> .thinking-container):not(:has(> .leading-status-icon))::before,
+  html[data-plainchat="on"] :is(pending-request, pending-response) .response-container-header bard-avatar::before {
+    animation: none !important;
+  }
+}

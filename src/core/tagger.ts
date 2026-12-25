@@ -27,7 +27,7 @@ function isValidSelector(doc: Document, selector: string): boolean {
 
 export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
   const rules: Rule[] = REGIONS.flatMap((region, rank) =>
-    regions[region]
+    (regions[region] ?? [])
       .filter((selector) => isValidSelector(doc, selector))
       .map((selector) => ({ rank, selector })),
   );
