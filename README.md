@@ -1,10 +1,10 @@
 # Plainchat
 
-A browser extension for Edge, Chrome and Firefox that gives Claude, Gemini and Google one clean chat look.
+A browser extension for Edge, Chrome and Firefox that gives Claude and Google AI a Gemini-style look.
 
 ## Status
 
-The switch, auto mode, copy button and layout capture are in place. The pages are not restyled yet: the lists in `src/sites/*/selectors.ts` are empty until they are filled from real page layouts.
+Google's signed-out home page is restyled. Claude, signed-in Google and AI Mode are waiting for real page layouts to fill `src/sites/*/selectors.ts`.
 
 ## Build
 
@@ -20,7 +20,7 @@ This creates `dist/chromium` (Edge and Chrome) and `dist/firefox`.
 1. Open `edge://extensions` or `chrome://extensions`.
 2. Turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `chromium` folder.
-4. Reload open Claude, Gemini and Google tabs.
+4. Reload open Claude and Google tabs.
 
 **Firefox 140 or newer**
 
@@ -38,8 +38,12 @@ Firefox removes temporary add-ons when it closes. A permanent install needs a co
 
 ## Privacy
 
-Plainchat runs only on claude.ai, gemini.google.com and www.google.com. It stores one setting, makes no network requests and does not read cookies. Page structure is read only to style it, or when you click **Save page layout**, and that file stays on your computer.
+Plainchat runs only on claude.ai and www.google.com. It stores one setting, makes no network requests and does not read cookies. Page structure is read only to style it, or when you click **Save page layout**, and that file stays on your computer.
 
 ## Add a site
 
 Copy a folder in `src/sites`, list it in `src/sites/index.ts`, and add its address to `public/manifest.json`.
+
+## Font
+
+Google Sans Flex is bundled under the SIL Open Font License. See `public/fonts/LICENSE.txt`.

@@ -1,6 +1,8 @@
 export const REGIONS = [
+  'home',
   'sidebar',
   'sidebarItem',
+  'heading',
   'chatColumn',
   'userMessage',
   'assistantMessage',

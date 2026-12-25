@@ -26,7 +26,7 @@ export function App() {
     getAuto().then(setAutoState, () => setStatus("Couldn't read the setting."));
     void ask('status').then((reply) => {
       setPage(reply);
-      if (!reply) setStatus('Open Claude, Gemini or Google, then reload the page.');
+      if (!reply) setStatus('Open Claude or Google, then reload the page.');
     });
   }, []);
 

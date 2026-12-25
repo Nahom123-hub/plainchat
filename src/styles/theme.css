@@ -1,140 +1,153 @@
 html[data-plainchat="on"] [data-pc-region="page"] {
-  background: var(--pc-bg);
-  color: var(--pc-text);
+  background: var(--pc-bg) !important;
+  color: var(--pc-text) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="home"] {
+  background: var(--pc-glow), var(--pc-bg) !important;
+  color: var(--pc-text) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="sidebar"] {
-  box-sizing: border-box;
-  width: var(--pc-sidebar-width);
-  background: var(--pc-sidebar-bg);
-  color: var(--pc-text);
-  border-inline-end: 1px solid var(--pc-border);
-  font-family: var(--pc-font-sans);
+  background: var(--pc-sidebar) !important;
+  color: var(--pc-text) !important;
+  border-inline-end: 0 !important;
+  font-family: var(--pc-font-sans) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="sidebarItem"] {
-  box-sizing: border-box;
-  min-height: var(--pc-item-height);
-  padding: var(--pc-item-padding);
-  border-radius: var(--pc-item-radius);
-  background: transparent;
-  color: var(--pc-text);
-  font-family: var(--pc-font-sans);
-  font-size: var(--pc-ui-size);
-  font-weight: 400;
-  line-height: var(--pc-ui-line);
-  transition: var(--pc-transition);
+  box-sizing: border-box !important;
+  min-height: var(--pc-nav-height) !important;
+  padding: var(--pc-nav-padding) !important;
+  border-radius: var(--pc-pill) !important;
+  background: transparent !important;
+  color: var(--pc-text) !important;
+  font-family: var(--pc-font-sans) !important;
+  font-size: var(--pc-nav-size) !important;
+  line-height: var(--pc-nav-line) !important;
+  font-weight: 400 !important;
+  transition: var(--pc-transition) !important;
 }
 
-html[data-plainchat="on"] [data-pc-region="sidebarItem"]:hover {
-  background: var(--pc-hover);
+html[data-plainchat="on"] [data-pc-region="sidebarItem"]:is(:hover, [aria-current="page"]) {
+  background: var(--pc-hover) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="sidebarItem"]:focus-visible {
-  outline: var(--pc-focus-ring);
+  outline: var(--pc-focus) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="heading"] {
+  color: var(--pc-text) !important;
+  font-family: var(--pc-font-sans) !important;
+  font-size: var(--pc-heading-size) !important;
+  line-height: var(--pc-heading-line) !important;
+  font-weight: var(--pc-heading-weight) !important;
+  letter-spacing: normal !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="chatColumn"] {
-  box-sizing: border-box;
-  max-width: var(--pc-column-width);
-  margin-inline: auto;
-  color: var(--pc-text);
+  box-sizing: border-box !important;
+  max-width: var(--pc-column-width) !important;
+  margin-inline: auto !important;
+  color: var(--pc-text) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="userMessage"] {
-  box-sizing: border-box;
-  width: fit-content;
-  max-width: var(--pc-bubble-width);
-  margin-inline-start: auto;
-  padding: var(--pc-bubble-padding);
-  border-radius: var(--pc-bubble-radius);
-  background: var(--pc-bubble-bg);
-  color: var(--pc-text);
-  font-family: var(--pc-font-sans);
-  font-size: var(--pc-user-size);
-  line-height: var(--pc-user-line);
+  box-sizing: border-box !important;
+  width: fit-content !important;
+  max-width: var(--pc-bubble-width) !important;
+  margin-inline-start: auto !important;
+  padding: var(--pc-bubble-padding) !important;
+  border-radius: var(--pc-bubble-radius) !important;
+  background: var(--pc-surface) !important;
+  color: var(--pc-text) !important;
+  font-family: var(--pc-font-sans) !important;
+  font-size: var(--pc-answer-size) !important;
+  line-height: var(--pc-input-line) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  color: var(--pc-text);
-  font-family: var(--pc-font-sans);
-  font-size: var(--pc-answer-size);
-  line-height: var(--pc-answer-line);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--pc-text) !important;
+  font-family: var(--pc-font-sans) !important;
+  font-size: var(--pc-answer-size) !important;
+  line-height: var(--pc-answer-line) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="composer"] {
-  box-sizing: border-box;
-  min-height: var(--pc-composer-height);
-  background: var(--pc-surface);
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-composer-radius);
-  box-shadow: var(--pc-composer-shadow);
-  color: var(--pc-text);
-  transition: var(--pc-transition);
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: var(--pc-composer-radius) !important;
+  background: var(--pc-surface) !important;
+  box-shadow: var(--pc-composer-shadow) !important;
+  color: var(--pc-text) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="composerInput"] {
-  background: transparent;
-  color: var(--pc-text);
-  font-family: var(--pc-font-sans);
-  font-size: var(--pc-input-size);
-  line-height: var(--pc-input-line);
+  background: transparent !important;
+  color: var(--pc-text) !important;
+  font-family: var(--pc-font-sans) !important;
+  font-size: var(--pc-input-size) !important;
+  line-height: var(--pc-input-line) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="composerInput"]::placeholder {
-  color: var(--pc-muted);
+  color: var(--pc-muted) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="button"] {
-  border-radius: var(--pc-item-radius);
-  background: transparent;
-  color: var(--pc-text);
-  font-family: var(--pc-font-sans);
-  font-size: var(--pc-ui-size);
-  font-weight: 400;
-  transition: var(--pc-transition);
+  border: 0 !important;
+  border-radius: var(--pc-pill) !important;
+  background: var(--pc-surface) !important;
+  color: var(--pc-text) !important;
+  font-family: var(--pc-font-sans) !important;
+  font-size: var(--pc-body-size) !important;
+  line-height: var(--pc-body-line) !important;
+  transition: var(--pc-transition) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="button"]:hover {
-  background: var(--pc-hover);
+  background: linear-gradient(var(--pc-hover), var(--pc-hover)), var(--pc-surface) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="button"]:focus-visible {
-  outline: var(--pc-focus-ring);
+  outline: var(--pc-focus) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="primaryButton"] {
-  padding: var(--pc-pill-padding);
-  border-radius: var(--pc-pill-radius);
-  background: var(--pc-primary-bg);
-  color: var(--pc-primary-text);
-  font-family: var(--pc-font-sans);
-  font-size: var(--pc-ui-size);
-  font-weight: 600;
-  transition: var(--pc-transition);
+  border: 0 !important;
+  border-radius: var(--pc-pill) !important;
+  background: var(--pc-primary) !important;
+  color: var(--pc-primary-text) !important;
+  font-family: var(--pc-font-sans) !important;
+  transition: var(--pc-transition) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="primaryButton"]:hover {
-  opacity: 0.85;
+  opacity: 0.88 !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="primaryButton"]:disabled {
-  opacity: 0.4;
+  opacity: 0.4 !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="primaryButton"]:focus-visible {
-  outline: var(--pc-focus-ring);
+  outline: var(--pc-focus) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="codeBlock"] {
-  background: var(--pc-code-bg);
-  color: var(--pc-text);
-  border: 1px solid var(--pc-border);
-  border-radius: var(--pc-code-radius);
-  font-family: var(--pc-font-mono);
-  font-size: var(--pc-code-size);
-  line-height: var(--pc-code-line);
+  border: 0 !important;
+  border-radius: var(--pc-code-radius) !important;
+  background: var(--pc-subtle) !important;
+  color: var(--pc-text) !important;
+  font-family: var(--pc-font-mono) !important;
+  font-size: var(--pc-code-size) !important;
+  line-height: var(--pc-code-line) !important;
+}
+
+html[data-plainchat="on"] :is([data-pc-region="page"], [data-pc-region="home"]) :is(a, button, div, h1, h2, h3, h4, input, label, li, p, span, td, textarea, th):not(pre *, code *, svg *, [class*="icon"], [class*="symbol"], [class*="mono"]) {
+  font-family: var(--pc-font-sans) !important;
 }
