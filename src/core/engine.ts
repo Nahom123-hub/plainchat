@@ -1,3 +1,4 @@
+import { createRescanner } from './rescan';
 import { createTagger } from './tagger';
 import { watchTheme } from './theme';
 import type { SiteAdapter } from './types';
@@ -45,12 +46,15 @@ function start(adapter: SiteAdapter, doc: Document): () => void {
   });
   observer.observe(root, { childList: true, subtree: true });
   tagger.tagTree(root);
+  const rescanner = createRescanner(adapter, doc, tagger);
+  rescanner?.run();
 
   return () => {
     observer.disconnect();
     view.cancelAnimationFrame(frame);
     added.clear();
     removed.clear();
+    rescanner?.stop();
     theme.stop();
     tagger.clear();
     root.removeAttribute(ROOT_ATTR);

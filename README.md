@@ -4,7 +4,7 @@ A browser extension for Edge, Chrome and Firefox that gives Claude, Gemini and G
 
 ## Status
 
-Gemini and Google's home page are restyled. Claude, Google AI Mode and Google's newer home page with the left rail are waiting for real page layouts to fill `src/sites/*/selectors.ts`.
+Gemini, Google's home page and Google AI Mode are restyled. Claude is waiting for a real page layout to fill `src/sites/claude/selectors.ts`.
 
 ## Build
 
