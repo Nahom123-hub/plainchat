@@ -1,0 +1,150 @@
+/*
+ * All rules are keyed on html[data-plainchat="on"] [data-pc-region="..."], so
+ * they are inert when the extension is off. No site selectors here, and no
+ * rules on html or body (theme detection reads their backgrounds).
+ */
+
+html[data-plainchat="on"] [data-pc-region="page"] {
+  background: var(--pc-bg);
+  color: var(--pc-text);
+}
+
+html[data-plainchat="on"] [data-pc-region="sidebar"] {
+  box-sizing: border-box;
+  width: var(--pc-sidebar-width);
+  background: var(--pc-sidebar-bg);
+  color: var(--pc-text);
+  border-inline-end: 1px solid var(--pc-border);
+  font-family: var(--pc-font-sans);
+}
+
+html[data-plainchat="on"] [data-pc-region="sidebarItem"] {
+  box-sizing: border-box;
+  min-height: var(--pc-item-height);
+  padding: var(--pc-item-padding);
+  border-radius: var(--pc-item-radius);
+  background: transparent;
+  color: var(--pc-text);
+  font-family: var(--pc-font-sans);
+  font-size: var(--pc-ui-size);
+  font-weight: 400;
+  line-height: var(--pc-ui-line);
+  transition: var(--pc-transition);
+}
+
+html[data-plainchat="on"] [data-pc-region="sidebarItem"]:hover {
+  background: var(--pc-hover);
+}
+
+html[data-plainchat="on"] [data-pc-region="sidebarItem"]:focus-visible {
+  outline: var(--pc-focus-ring);
+}
+
+html[data-plainchat="on"] [data-pc-region="chatColumn"] {
+  box-sizing: border-box;
+  max-width: var(--pc-column-width);
+  margin-inline: auto;
+  color: var(--pc-text);
+}
+
+html[data-plainchat="on"] [data-pc-region="userMessage"] {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: var(--pc-bubble-width);
+  margin-inline-start: auto;
+  padding: var(--pc-bubble-padding);
+  border-radius: var(--pc-bubble-radius);
+  background: var(--pc-bubble-bg);
+  color: var(--pc-text);
+  font-family: var(--pc-font-sans);
+  font-size: var(--pc-user-size);
+  line-height: var(--pc-user-line);
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--pc-text);
+  font-family: var(--pc-font-sans);
+  font-size: var(--pc-answer-size);
+  line-height: var(--pc-answer-line);
+}
+
+html[data-plainchat="on"] [data-pc-region="composer"] {
+  box-sizing: border-box;
+  min-height: var(--pc-composer-height);
+  background: var(--pc-surface);
+  border: 1px solid var(--pc-border);
+  border-radius: var(--pc-composer-radius);
+  box-shadow: var(--pc-composer-shadow);
+  color: var(--pc-text);
+  transition: var(--pc-transition);
+}
+
+html[data-plainchat="on"] [data-pc-region="composerInput"] {
+  background: transparent;
+  color: var(--pc-text);
+  font-family: var(--pc-font-sans);
+  font-size: var(--pc-input-size);
+  line-height: var(--pc-input-line);
+}
+
+html[data-plainchat="on"] [data-pc-region="composerInput"]::placeholder {
+  color: var(--pc-muted);
+}
+
+/*
+ * Ghost style. Text and background are set together, so the pairing stays
+ * readable. Box size is left alone because these buttons may be icon-only.
+ */
+html[data-plainchat="on"] [data-pc-region="button"] {
+  border-radius: var(--pc-item-radius);
+  background: transparent;
+  color: var(--pc-text);
+  font-family: var(--pc-font-sans);
+  font-size: var(--pc-ui-size);
+  font-weight: 400;
+  transition: var(--pc-transition);
+}
+
+html[data-plainchat="on"] [data-pc-region="button"]:hover {
+  background: var(--pc-hover);
+}
+
+html[data-plainchat="on"] [data-pc-region="button"]:focus-visible {
+  outline: var(--pc-focus-ring);
+}
+
+html[data-plainchat="on"] [data-pc-region="primaryButton"] {
+  padding: var(--pc-pill-padding);
+  border-radius: var(--pc-pill-radius);
+  background: var(--pc-primary-bg);
+  color: var(--pc-primary-text);
+  font-family: var(--pc-font-sans);
+  font-size: var(--pc-ui-size);
+  font-weight: 600;
+  transition: var(--pc-transition);
+}
+
+html[data-plainchat="on"] [data-pc-region="primaryButton"]:hover {
+  opacity: 0.85;
+}
+
+html[data-plainchat="on"] [data-pc-region="primaryButton"]:disabled {
+  opacity: 0.4;
+}
+
+html[data-plainchat="on"] [data-pc-region="primaryButton"]:focus-visible {
+  outline: var(--pc-focus-ring);
+}
+
+html[data-plainchat="on"] [data-pc-region="codeBlock"] {
+  background: var(--pc-code-bg);
+  color: var(--pc-text);
+  border: 1px solid var(--pc-border);
+  border-radius: var(--pc-code-radius);
+  font-family: var(--pc-font-mono);
+  font-size: var(--pc-code-size);
+  line-height: var(--pc-code-line);
+}
