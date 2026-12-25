@@ -18,7 +18,6 @@ const shared = {
   charset: 'utf8',
   legalComments: 'none',
   logLevel: 'info',
-  external: ['*.woff2'],
 };
 await build({ ...shared, entryPoints: ['src/content.ts'], outfile: 'dist/chromium/content.js' });
 

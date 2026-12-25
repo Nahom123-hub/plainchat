@@ -1,6 +1,6 @@
 {
   "name": "plainchat",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Personal-use extension that restyles claude.ai into a plain, familiar chat layout.",
   "scripts": {

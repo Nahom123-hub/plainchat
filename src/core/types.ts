@@ -1,5 +1,5 @@
 export const REGIONS = [
-  'home',
+  'decoration',
   'sidebar',
   'sidebarItem',
   'heading',
@@ -9,8 +9,10 @@ export const REGIONS = [
   'composer',
   'composerInput',
   'primaryButton',
+  'iconButton',
   'button',
   'codeBlock',
+  'link',
   'page',
 ] as const;
 

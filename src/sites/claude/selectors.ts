@@ -1,17 +1,19 @@
 import type { RegionSelectors } from '../../core/types';
 
 export const CLAUDE_SELECTORS: RegionSelectors = {
-  home: [],
-  heading: [],
+  decoration: [],
   sidebar: [],
   sidebarItem: [],
+  heading: [],
   chatColumn: [],
   userMessage: [],
   assistantMessage: [],
   composer: [],
   composerInput: [],
-  button: [],
   primaryButton: [],
+  iconButton: [],
+  button: [],
   codeBlock: [],
+  link: [],
   page: [],
 };

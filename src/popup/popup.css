@@ -2,48 +2,35 @@
 @source ".";
 @source "../components/ui";
 
-@font-face {
-  font-family: "Plainchat Sans";
-  font-weight: 100 1000;
-  font-display: swap;
-  src: url("../fonts/google-sans-flex-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "Plainchat Sans";
-  font-weight: 100 1000;
-  font-display: swap;
-  src: url("../fonts/google-sans-flex-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 :root {
   color-scheme: light dark;
-  --background: #faf9f9;
-  --foreground: #000;
-  --primary: #9dd2ff;
-  --primary-foreground: #000;
+  --background: #fcfcfc;
+  --foreground: #0d0d0d;
+  --primary: #0d0d0d;
+  --primary-foreground: #fff;
   --muted-foreground: #5d5d5d;
-  --accent: #f2f0f0;
-  --accent-foreground: #000;
-  --border: #e1e3e1;
-  --input: #747775;
-  --ring: #0b57d0;
+  --accent: #e8e8e8;
+  --accent-foreground: #0d0d0d;
+  --border: #e8e8e8;
+  --input: #8a8a8a;
+  --ring: #3a83f7;
+  --row: #0d0d0d;
+  --brand: #3a83f7;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f0f0f;
-    --foreground: #e6e6e6;
-    --primary: #1f3b9b;
-    --primary-foreground: #e6e6e6;
-    --muted-foreground: #cdcdcd;
-    --accent: #1f1f1f;
-    --accent-foreground: #e6e6e6;
-    --border: #444746;
-    --ring: #a8c7fa;
-    --input: #8e918f;
+    --background: #000;
+    --foreground: #ededed;
+    --primary: #fff;
+    --primary-foreground: #0d0d0d;
+    --muted-foreground: #afafaf;
+    --accent: #212121;
+    --accent-foreground: #ededed;
+    --border: #262626;
+    --input: #6b6b6b;
+    --row: #bebebe;
+    --brand: #2c67c5;
   }
 }
 
@@ -58,7 +45,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --font-sans: "Plainchat Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-row: var(--row);
+  --color-brand: var(--brand);
+  --font-sans: ui-sans-serif, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
 @layer base {

@@ -26,7 +26,7 @@ export function App() {
     getAuto().then(setAutoState, () => setStatus("Couldn't read the setting."));
     void ask('status').then((reply) => {
       setPage(reply);
-      if (!reply) setStatus('Open Claude or Google, then reload the page.');
+      if (!reply) setStatus('Open Claude, Gemini or Google, then reload the page.');
     });
   }, []);
 
@@ -60,27 +60,50 @@ export function App() {
   }
 
   return (
-    <main className="grid gap-3 p-4">
-      <h1 className="text-base font-semibold">Plainchat</h1>
-      <Button id="toggle" className="rounded-full" disabled={!page} onClick={toggle}>
+    <main className="grid gap-0.5 p-1.5">
+      <h1 className="flex h-11 items-center px-2.5 text-lg font-semibold tracking-tight">Plainchat</h1>
+      <Button
+        id="toggle"
+        className="mx-2.5 mb-2 h-10 rounded-full font-semibold"
+        disabled={!page}
+        onClick={toggle}
+      >
         {page?.active ? 'Restore this page' : 'Restyle this page'}
       </Button>
-      <div className="flex items-center justify-between gap-3">
-        <Label htmlFor="auto">Auto mode</Label>
+      <div className="flex h-9 items-center justify-between rounded-lg px-2.5 text-row hover:bg-accent hover:text-accent-foreground">
+        <Label htmlFor="auto" className="h-full flex-1 font-normal">
+          Auto mode
+        </Label>
         <Switch
           id="auto"
+          className="data-[state=checked]:bg-brand [&>span]:bg-white!"
           checked={auto ?? false}
           disabled={auto === null}
           onCheckedChange={changeAuto}
         />
       </div>
-      <Button id="copy" variant="outline" className="rounded-full" onClick={copy}>
+      <Button
+        id="copy"
+        variant="ghost"
+        className="justify-start rounded-lg px-2.5 font-normal text-row dark:hover:bg-accent"
+        onClick={copy}
+      >
         Copy answer style
       </Button>
-      <Button id="capture" variant="outline" className="rounded-full" disabled={!page} onClick={capture}>
+      <Button
+        id="capture"
+        variant="ghost"
+        className="justify-start rounded-lg px-2.5 font-normal text-row dark:hover:bg-accent"
+        disabled={!page}
+        onClick={capture}
+      >
         Save page layout
       </Button>
-      <p role="status" aria-live="polite" className="text-xs text-muted-foreground empty:hidden">
+      <p
+        role="status"
+        aria-live="polite"
+        className="mt-1 border-t px-2.5 pt-2.5 pb-1.5 text-xs text-muted-foreground empty:hidden"
+      >
         {status}
       </p>
     </main>
