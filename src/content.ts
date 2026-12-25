@@ -1,20 +1,46 @@
+import { capturePage } from './core/capture';
 import { createEngine } from './core/engine';
-import { getEnabled, onEnabledChanged } from './core/storage';
+import type { Reply, Request } from './core/messages';
+import { getAuto, onAutoChanged } from './core/storage';
 import { findAdapter } from './sites';
 
 const adapter = findAdapter(new URL(location.href));
 
 if (adapter) {
   const engine = createEngine(adapter);
-  const apply = (enabled: boolean): void => (enabled ? engine.enable() : engine.disable());
-  let changed = false;
+  let active = false;
+  let touched = false;
 
-  onEnabledChanged((enabled) => {
-    changed = true;
-    apply(enabled);
+  const apply = (next: boolean): void => {
+    active = next;
+    if (next) engine.enable();
+    else engine.disable();
+  };
+
+  onAutoChanged((auto) => {
+    touched = true;
+    apply(auto);
   });
-  void getEnabled().then((enabled) => {
-    // A change that arrived while reading is newer than the value read.
-    if (!changed) apply(enabled);
+
+  void getAuto().then((auto) => {
+    if (!touched) apply(auto);
   });
+
+  chrome.runtime.onMessage.addListener(
+    (request: Request, _sender, reply: (value: Reply) => void) => {
+      if (request === 'toggle') {
+        touched = true;
+        apply(!active);
+      }
+      if (request === 'capture') {
+        const wasActive = active;
+        if (wasActive) apply(false);
+        const file = capturePage();
+        if (wasActive) apply(true);
+        reply({ active, file });
+        return;
+      }
+      reply({ active });
+    },
+  );
 }

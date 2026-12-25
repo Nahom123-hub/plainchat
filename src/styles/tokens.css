@@ -1,27 +1,16 @@
-/*
- * Design tokens: the only place design values live (theme.css and the popup
- * refer to these names).
- *
- * Unmarked values were measured from the design reference, which only covers a
- * logged-out home page. Values marked "derived" were not measured.
- */
-
 html[data-plainchat="on"] {
-  /* Typography */
   --pc-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --pc-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --pc-ui-size: 14px;
-  --pc-ui-line: 20px; /* derived */
+  --pc-ui-line: 20px;
   --pc-input-size: 17px;
   --pc-input-line: 24px;
   --pc-code-size: 14px;
   --pc-code-line: 20px;
-  --pc-user-size: 16px; /* derived */
-  --pc-user-line: 24px; /* derived */
-  --pc-answer-size: 16px; /* derived */
-  --pc-answer-line: 28px; /* derived */
-
-  /* Layout and shape */
+  --pc-user-size: 16px;
+  --pc-user-line: 24px;
+  --pc-answer-size: 16px;
+  --pc-answer-line: 28px;
   --pc-sidebar-width: 260px;
   --pc-column-width: 768px;
   --pc-item-height: 36px;
@@ -33,13 +22,12 @@ html[data-plainchat="on"] {
   --pc-composer-height: 52px;
   --pc-composer-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04),
     0 4px 80px 8px rgba(0, 0, 0, 0.024);
-  --pc-bubble-radius: 18px; /* derived */
-  --pc-bubble-padding: 10px 16px; /* derived */
-  --pc-bubble-width: 70%; /* derived */
-  --pc-code-radius: 12px; /* derived */
+  --pc-bubble-radius: 18px;
+  --pc-bubble-padding: 10px 16px;
+  --pc-bubble-width: 70%;
+  --pc-code-radius: 12px;
   --pc-focus-ring: 2px solid #3a83f7;
 
-  /* Motion */
   --pc-transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
     opacity 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -50,7 +38,6 @@ html[data-plainchat="on"] {
   }
 }
 
-/* Light */
 html[data-plainchat="on"][data-plainchat-theme="light"] {
   --pc-bg: #fcfcfc;
   --pc-surface: #ffffff;
@@ -61,12 +48,10 @@ html[data-plainchat="on"][data-plainchat-theme="light"] {
   --pc-hover: #e8e8e8;
   --pc-primary-bg: #0d0d0d;
   --pc-primary-text: #ffffff;
-  --pc-sidebar-bg: #ffffff; /* derived: elevated surface */
-  --pc-bubble-bg: #f3f3f3; /* derived: subtle surface */
-  --pc-code-bg: #f3f3f3; /* derived: subtle surface */
-}
+  --pc-sidebar-bg: #ffffff;
+  --pc-bubble-bg: #f3f3f3;
+  --pc-code-bg: #f3f3f3;}
 
-/* Dark */
 html[data-plainchat="on"][data-plainchat-theme="dark"] {
   --pc-bg: #000000;
   --pc-surface: #0d0d0d;
@@ -74,10 +59,9 @@ html[data-plainchat="on"][data-plainchat-theme="dark"] {
   --pc-muted: #cdcdcd;
   --pc-border: #262626;
   --pc-subtle: #303030;
-  --pc-hover: #212121; /* derived */
-  --pc-primary-bg: #ffffff; /* derived: inverted */
-  --pc-primary-text: #0d0d0d; /* derived: inverted */
-  --pc-sidebar-bg: #0d0d0d; /* derived: elevated surface */
-  --pc-bubble-bg: #303030; /* derived: subtle surface */
-  --pc-code-bg: #0d0d0d; /* derived */
-}
+  --pc-hover: #212121;
+  --pc-primary-bg: #ffffff;
+  --pc-primary-text: #0d0d0d;
+  --pc-sidebar-bg: #0d0d0d;
+  --pc-bubble-bg: #303030;
+  --pc-code-bg: #0d0d0d;}

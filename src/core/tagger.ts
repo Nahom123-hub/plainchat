@@ -3,19 +3,14 @@ import { REGIONS, type RegionSelectors } from './types';
 export const REGION_ATTR = 'data-pc-region';
 
 interface Rule {
-  /** Index into REGIONS; lower wins. */
   readonly rank: number;
   readonly selector: string;
 }
 
 export interface Tagger {
-  /** Tag every match inside `root` (inclusive). */
   tagTree(root: Element): void;
-  /** Tag newly inserted elements, plus the neighbours their insertion may affect. */
   tagAdded(nodes: Iterable<Element>): void;
-  /** Untag elements that left the document, so they are not retained. */
   release(nodes: Iterable<Element>): void;
-  /** Remove every attribute this tagger added. */
   clear(): void;
 }
 
@@ -37,8 +32,6 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
   const tagged = new Map<Element, number>();
 
   function tag(el: Element, rank: number): void {
-    // The page shell is never tagged: theme detection reads html/body
-    // backgrounds, which must stay free of our styling.
     if (el === doc.documentElement || el === doc.body || el === doc.head) return;
     const current = tagged.get(el);
     if (current !== undefined && current <= rank) return;
@@ -53,7 +46,6 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
       try {
         if (el.matches(selector)) tag(el, rank);
       } catch {
-        // A selector failing at match time only disables itself.
       }
     }
   }
@@ -64,7 +56,6 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
         if (root.matches(selector)) tag(root, rank);
         for (const el of root.querySelectorAll(selector)) tag(el, rank);
       } catch {
-        // A selector failing at match time only disables itself.
       }
     }
   }
@@ -74,8 +65,6 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
 
     tagAdded(nodes) {
       if (rules.length === 0) return;
-      // Ancestors and their children can start matching because of an insertion
-      // (`:has()`, sibling combinators), so they are re-checked once per batch.
       const ancestors = new Set<Element>();
       for (const node of nodes) {
         if (!node.isConnected) continue;
@@ -93,7 +82,7 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
 
     release(nodes) {
       for (const node of nodes) {
-        if (node.isConnected) continue; // moved, not removed
+        if (node.isConnected) continue;
         for (const el of [node, ...node.querySelectorAll(`[${REGION_ATTR}]`)]) {
           if (tagged.delete(el)) el.removeAttribute(REGION_ATTR);
         }
@@ -103,7 +92,6 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
     clear() {
       for (const el of tagged.keys()) el.removeAttribute(REGION_ATTR);
       tagged.clear();
-      // The page may have cloned tagged elements; strip those copies too.
       for (const el of doc.querySelectorAll(`[${REGION_ATTR}]`)) {
         el.removeAttribute(REGION_ATTR);
       }

@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Plainchat",
-  "version": "0.1.0",
-  "description": "Restyles claude.ai into a plain, familiar chat layout.",
-  "permissions": ["storage"],
+  "version": "0.2.0",
+  "description": "Restyles Claude, Gemini and Google into one clean chat look.",
+  "permissions": [
+    "storage"
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -22,9 +24,18 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://claude.ai/*"],
-      "js": ["content.js"],
-      "css": ["styles/tokens.css", "styles/theme.css"],
+      "matches": [
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://www.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles/tokens.css",
+        "styles/theme.css"
+      ],
       "run_at": "document_start"
     }
   ]

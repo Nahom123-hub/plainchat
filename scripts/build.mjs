@@ -9,24 +9,22 @@ import { build } from 'esbuild';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 await rm('dist', { recursive: true, force: true });
-await mkdir('dist/popup', { recursive: true });
+await mkdir('dist/chromium/popup', { recursive: true });
 
 const shared = {
   bundle: true,
   format: 'iife',
-  target: 'chrome120',
+  target: ['chrome120', 'firefox128'],
   charset: 'utf8',
   legalComments: 'none',
   logLevel: 'info',
 };
-
-// The content script stays free of React and Tailwind.
-await build({ ...shared, entryPoints: ['src/content.ts'], outfile: 'dist/content.js' });
+await build({ ...shared, entryPoints: ['src/content.ts'], outfile: 'dist/chromium/content.js' });
 
 await build({
   ...shared,
   entryPoints: ['src/popup/main.tsx'],
-  outfile: 'dist/popup/popup.js',
+  outfile: 'dist/chromium/popup/popup.js',
   jsx: 'automatic',
   minify: true,
   define: { 'process.env.NODE_ENV': '"production"' },
@@ -36,13 +34,23 @@ const tailwind = createRequire(import.meta.url).resolve('@tailwindcss/cli/packag
 await promisify(execFile)(process.execPath, [
   join(dirname(tailwind), 'dist/index.mjs'),
   '--input', 'src/popup/popup.css',
-  '--output', 'dist/popup/popup.css',
+  '--output', 'dist/chromium/popup/popup.css',
   '--minify',
 ]);
-// Drop the licence banner, as legalComments does for the scripts.
-const css = await readFile('dist/popup/popup.css', 'utf8');
-await writeFile('dist/popup/popup.css', css.replace(/\/\*![\s\S]*?\*\/\n?/g, ''));
+const css = await readFile('dist/chromium/popup/popup.css', 'utf8');
+await writeFile('dist/chromium/popup/popup.css', css.replace(/\/\*![\s\S]*?\*\/\n?/g, ''));
 
-await cp('public', 'dist', { recursive: true });
-await cp('src/styles', 'dist/styles', { recursive: true });
-await cp('src/popup/popup.html', 'dist/popup/popup.html');
+await cp('public', 'dist/chromium', { recursive: true });
+await cp('src/styles', 'dist/chromium/styles', { recursive: true });
+await cp('src/popup/popup.html', 'dist/chromium/popup/popup.html');
+
+await cp('dist/chromium', 'dist/firefox', { recursive: true });
+const manifest = JSON.parse(await readFile('public/manifest.json', 'utf8'));
+manifest.browser_specific_settings = {
+  gecko: {
+    id: 'plainchat@nahom123-hub.github.io',
+    strict_min_version: '140.0',
+    data_collection_permissions: { required: ['none'] },
+  },
+};
+await writeFile('dist/firefox/manifest.json', JSON.stringify(manifest, null, 2));

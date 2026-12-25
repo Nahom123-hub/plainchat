@@ -10,10 +10,8 @@ export interface Engine {
   disable(): void;
 }
 
-/** Elements whose arrival can change the page's background. */
 const AFFECTS_THEME = new Set(['BODY', 'STYLE', 'LINK']);
 
-/** Start restyling; returns the function that undoes it. */
 function start(adapter: SiteAdapter, doc: Document): () => void {
   const view = doc.defaultView ?? window;
   const root = doc.documentElement;
@@ -36,8 +34,6 @@ function start(adapter: SiteAdapter, doc: Document): () => void {
     added.clear();
     removed.clear();
   }
-
-  // Watches node insertion/removal only, so our attribute writes cannot retrigger it.
   const observer = new MutationObserver((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) if (node instanceof Element) added.add(node);

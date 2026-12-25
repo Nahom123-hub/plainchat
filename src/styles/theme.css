@@ -1,9 +1,3 @@
-/*
- * All rules are keyed on html[data-plainchat="on"] [data-pc-region="..."], so
- * they are inert when the extension is off. No site selectors here, and no
- * rules on html or body (theme detection reads their backgrounds).
- */
-
 html[data-plainchat="on"] [data-pc-region="page"] {
   background: var(--pc-bg);
   color: var(--pc-text);
@@ -94,10 +88,6 @@ html[data-plainchat="on"] [data-pc-region="composerInput"]::placeholder {
   color: var(--pc-muted);
 }
 
-/*
- * Ghost style. Text and background are set together, so the pairing stays
- * readable. Box size is left alone because these buttons may be icon-only.
- */
 html[data-plainchat="on"] [data-pc-region="button"] {
   border-radius: var(--pc-item-radius);
   background: transparent;

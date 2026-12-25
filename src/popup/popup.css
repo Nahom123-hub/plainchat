@@ -1,9 +1,7 @@
-/* Tailwind input; scripts/build.mjs compiles it to dist/popup/popup.css. */
 @import "tailwindcss" source(none);
 @source ".";
 @source "../components/ui";
 
-/* shadcn theme variables. Its `dark:` utilities follow the same media query. */
 :root {
   color-scheme: light dark;
   --background: #fcfcfc;
@@ -11,8 +9,9 @@
   --primary: #0d0d0d;
   --primary-foreground: #fff;
   --muted-foreground: #5d5d5d;
+  --accent: #f3f3f3;
+  --accent-foreground: #0d0d0d;
   --border: #e3e3e3;
-  /* Unchecked switch track: darker than --border so the control stays visible. */
   --input: #8a8a8a;
   --ring: #3a83f7;
 }
@@ -24,6 +23,8 @@
     --primary: #fff;
     --primary-foreground: #0d0d0d;
     --muted-foreground: #cdcdcd;
+    --accent: #303030;
+    --accent-foreground: #fff;
     --border: #262626;
     --input: #6b6b6b;
   }
@@ -35,6 +36,8 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

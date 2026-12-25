@@ -1,16 +1,10 @@
 export type Theme = 'light' | 'dark';
 
-/** Relative luminance below this counts as a dark background. */
 const DARK_LUMINANCE = 0.18;
-/** Delay for a second reading, after page colour transitions finish. */
 const SETTLE_MS = 400;
 
 type Rgba = readonly [number, number, number, number];
 
-/**
- * Resolve any CSS colour (rgb, hsl, oklch, ...) to sRGB bytes using a detached
- * canvas, which never enters the page DOM.
- */
 function createColorReader(): (color: string) => Rgba | null {
   const ctx = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
   return (color) => {
@@ -32,10 +26,6 @@ function luminance([r, g, b]: Rgba): number {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 
-/**
- * The page's own theme, from the computed background of body, then html.
- * Plainchat never styles either element, so these readings are the page's.
- */
 export function detectTheme(doc: Document, read = createColorReader()): Theme {
   const view = doc.defaultView ?? window;
   for (const el of [doc.body, doc.documentElement]) {
@@ -49,7 +39,6 @@ export function detectTheme(doc: Document, read = createColorReader()): Theme {
 }
 
 export interface ThemeWatcher {
-  /** Call when body or stylesheets may have been added. */
   refresh(): void;
   stop(): void;
 }
@@ -61,7 +50,6 @@ function isPageThemeAttribute(name: string): boolean {
   );
 }
 
-/** Report the page theme now and whenever it may have changed. */
 export function watchTheme(doc: Document, onTheme: (theme: Theme) => void): ThemeWatcher {
   const view = doc.defaultView ?? window;
   const read = createColorReader();
