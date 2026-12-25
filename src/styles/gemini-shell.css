@@ -1,0 +1,93 @@
+html[data-plainchat="on"] #gemini-full-app-root :is([data-pc-region="sidebarItem"], [data-pc-region="primaryButton"], [data-pc-region="button"]) span[aria-hidden="true"]:not(:has(*)) {
+  font-size: 20px !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-test-id="zero-state-takeover-greeting"] {
+  padding-block-end: calc(var(--pc-heading-gap) - 24px) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-testid="zero-state-bottom-spacer"] {
+  height: var(--pc-heading-gap) !important;
+  min-height: var(--pc-heading-gap) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] {
+  min-height: 0 !important;
+  padding: var(--pc-composer-inset) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] > div:has([data-pc-region="composerInput"]) {
+  padding-block: 6px !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] > div:has([data-pc-region="composerInput"]):has(+ div button[aria-haspopup="menu"]:not([data-test-id])) {
+  padding: 6px 12px 4px !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root aside[data-collapsed="true"] [data-pc-region="sidebarItem"] {
+  padding-inline: 5px !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] div:has(> span > button) {
+  display: flex !important;
+  align-items: center !important;
+  min-height: var(--pc-control-size) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] > div:has([data-test-id="bard-mode-menu-button"]) {
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] div:has(> [data-pc-region="iconButton"]) {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: var(--pc-control-size) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] :is([data-pc-region="iconButton"], [data-test-id="send-button"], [data-test-id="stop-button"]) {
+  box-sizing: border-box !important;
+  width: var(--pc-control-size) !important;
+  min-width: var(--pc-control-size) !important;
+  height: var(--pc-control-size) !important;
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] [data-pc-region="button"] {
+  height: var(--pc-control-size) !important;
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] :is([data-test-id="send-button"], [data-test-id="stop-button"]) {
+  padding: 0 !important;
+  background: var(--pc-send-bg) !important;
+  color: var(--pc-send-text) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] span[aria-hidden="true"]:has(+ [data-pc-region="composerInput"]),
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] span[aria-hidden="true"]:has(+ [data-pc-region="composerInput"]) * {
+  color: var(--pc-placeholder) !important;
+  font-size: var(--pc-input-size) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root p[data-nosnippet],
+html[data-plainchat="on"] #gemini-full-app-root p[data-nosnippet] a {
+  color: var(--pc-legal) !important;
+  font-size: var(--pc-legal-size) !important;
+  line-height: var(--pc-legal-line) !important;
+  letter-spacing: var(--pc-legal-spacing) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root aside[data-collapsed="false"],
+html[data-plainchat="on"] #gemini-full-app-root aside[data-collapsed="false"] > div {
+  width: var(--pc-sidebar-width) !important;
+  min-width: var(--pc-sidebar-width) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root aside span:has(> [data-pc-region="iconButton"]) {
+  background: transparent !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root aside [data-pc-region="sidebarItem"] > span {
+  column-gap: var(--pc-item-gap) !important;
+}

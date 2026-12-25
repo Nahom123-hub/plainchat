@@ -25,7 +25,7 @@ This creates `dist/chromium` (Edge and Chrome) and `dist/firefox`.
 **Firefox 140 or newer**
 
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and choose `manifest.json` in the `firefox` folder.
+2. Click **Load Temporary Add-on** and choose the Firefox zip, or `manifest.json` in `dist/firefox`.
 
 Firefox removes temporary add-ons when it closes. A permanent install needs a copy signed by Mozilla.
 

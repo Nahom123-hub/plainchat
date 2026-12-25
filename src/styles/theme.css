@@ -31,7 +31,8 @@ html[data-plainchat="on"]
     .katex *,
     mat-icon,
     [class*="icon" i],
-    [class*="symbol" i]
+    [class*="symbol" i],
+    :where(#gemini-full-app-root span[aria-hidden="true"]:not(:has(*)))
   ) {
   font-family: var(--pc-font-sans) !important;
 }
