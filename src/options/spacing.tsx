@@ -108,11 +108,17 @@ export function Spacing({ layout, onChange }: { layout: Layout; onChange(layout:
               <legend className="mb-3 text-sm font-semibold">{group.name}</legend>
               {group.name === 'Math' && (
                 <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="math-lines" className="leading-5 font-normal">
-                    Put equations on their own line
-                  </Label>
+                  <div className="grid gap-1">
+                    <Label htmlFor="math-lines" className="leading-5 font-normal">
+                      Put equations on their own line
+                    </Label>
+                    <p id="math-lines-help" className="text-xs text-muted-foreground">
+                      Moves equations out of sentences. Can look awkward in lists.
+                    </p>
+                  </div>
                   <Switch
                     id="math-lines"
+                    aria-describedby="math-lines-help"
                     className="data-[state=checked]:bg-brand [&>span]:bg-white!"
                     checked={mathLines}
                     onCheckedChange={(next) => onChange({ spacing, mathLines: next })}
@@ -135,7 +141,7 @@ export function Spacing({ layout, onChange }: { layout: Layout; onChange(layout:
             id="reset-spacing"
             variant="outline"
             className="justify-self-start"
-            onClick={() => onChange({ spacing: {}, mathLines: true })}
+            onClick={() => onChange({ spacing: {}, mathLines: false })}
           >
             Reset spacing
           </Button>

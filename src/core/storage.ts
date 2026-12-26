@@ -34,8 +34,8 @@ export async function setSpacing(spacing: Spacing): Promise<void> {
 }
 
 export async function setMathLines(mathLines: boolean): Promise<void> {
-  if (mathLines) await chrome.storage.local.remove(MATH_KEY);
-  else await chrome.storage.local.set({ [MATH_KEY]: false });
+  if (mathLines) await chrome.storage.local.set({ [MATH_KEY]: true });
+  else await chrome.storage.local.remove(MATH_KEY);
 }
 
 export function onLayoutChanged(listener: () => void): void {

@@ -4,7 +4,7 @@ import type { Detection, Region } from '../../core/types';
 import { findAnswers, readAnswer } from './answer';
 import { currentView } from './gate';
 import { markActions, markBoxIcons, markBubbleIcons, markRailIcons } from './icons';
-import { markRound, shapeRow } from './row';
+import { clearFades, shapeRow } from './row';
 
 const INPUTS = 'textarea, [role="textbox"], [contenteditable]:not([contenteditable="false"])';
 const CONTROLS = 'a[href], button, [role="button"], input[type="submit"], input[type="button"]';
@@ -504,9 +504,9 @@ export function detectGoogle(doc: Document): Detection | null {
     if (found.is('composer', composer)) {
       markBoxIcons(scene, composer);
       const input = found.regions.composerInput?.values().next().value;
-      if (view === 'google-answer' && input) {
-        markRound(scene, composer);
-        shapeRow(scene, composer, input);
+      if (input) {
+        if (view === 'google-answer') shapeRow(scene, composer, input);
+        else clearFades(scene, composer, input, []);
       }
     }
   }

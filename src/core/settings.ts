@@ -37,5 +37,5 @@ export function readSpacing(value: unknown): Spacing {
 }
 
 export function readMathLines(value: unknown): boolean {
-  return value !== false;
+  return value === true;
 }

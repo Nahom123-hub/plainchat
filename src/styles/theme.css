@@ -1901,15 +1901,15 @@ html[data-plainchat="on"] top-bar-actions .right-section > * :is(gem-button, gem
   background: var(--pc-hover) !important;
 }
 
-html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)::after {
+html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, strong *, b *)::after {
   content: "\2060" !important;
 }
 
-html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) {
+html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, strong *, b *) {
   white-space: nowrap !important;
 }
 
-html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) > .katex {
+html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, strong *, b *) > .katex {
   box-sizing: border-box !important;
   display: inline-block !important;
   width: calc(100% - 0.6em) !important;
@@ -1920,7 +1920,7 @@ html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMe
   vertical-align: calc(var(--pc-text-size) * -0.55) !important;
 }
 
-html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) .katex-html {
+html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, strong *, b *) .katex-html {
   display: block !important;
   overflow: auto hidden !important;
   max-width: 100% !important;
@@ -1929,17 +1929,17 @@ html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMe
   scrollbar-width: thin !important;
 }
 
-html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) > .katex {
+html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, strong *, b *) > .katex {
   margin-block: calc(var(--pc-math-gap) / 4) !important;
   text-align: start !important;
 }
 
-html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *):not(:first-child)::before {
+html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, strong *, b *):not(:first-child)::before {
   content: "\A" !important;
   white-space: pre !important;
 }
 
-html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *):not(:first-child) > .katex {
+html[data-plainchat="on"][data-pc-math="lines"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, strong *, b *):not(:first-child) > .katex {
   width: auto !important;
 }
 

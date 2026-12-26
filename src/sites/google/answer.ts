@@ -142,7 +142,7 @@ export function readAnswer(scene: Scene, answer: Element, column: Span, panels: 
   const { doc, found } = scene;
   const mine = panels.filter((panel) => answer.contains(panel));
   const size = answer.getElementsByTagName('*').length;
-  const key = `${doc.styleSheets.length}|${doc.documentElement.className}|${doc.defaultView?.innerWidth}|${mine.length}|${isFirst}`;
+  const key = `${doc.styleSheets.length}|${doc.documentElement.className}|${doc.defaultView?.innerWidth}|${mine.length}|${isFirst}|${answer.textContent?.length}`;
   const known = readings.get(answer);
   if (known && known.size === size && known.key === key && known.marks.every(([, , el]) => el.isConnected)) {
     replay(found, known);

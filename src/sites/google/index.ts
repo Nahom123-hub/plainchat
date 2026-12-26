@@ -1,5 +1,6 @@
 import type { SiteAdapter } from '../../core/types';
 import { detectGoogle } from './detect';
+import { settleRow } from './row';
 import { GOOGLE_SELECTORS } from './selectors';
 
 export const googleAdapter: SiteAdapter = {
@@ -7,4 +8,5 @@ export const googleAdapter: SiteAdapter = {
   matches: (url) => url.protocol === 'https:' && url.hostname === 'www.google.com',
   regions: GOOGLE_SELECTORS,
   detect: detectGoogle,
+  settle: settleRow,
 };

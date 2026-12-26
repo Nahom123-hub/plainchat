@@ -37,4 +37,5 @@ export interface SiteAdapter {
   matches(url: URL): boolean;
   readonly regions: RegionSelectors;
   detect?(doc: Document): Detection | null;
+  settle?(doc: Document): boolean;
 }

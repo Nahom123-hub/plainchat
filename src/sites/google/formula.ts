@@ -17,6 +17,16 @@ const PLAIN_WORDS = /[a-z]{2,}\s+[a-z]{2,}/i;
 const MARKED = '[data-xpm-math-type], [data-xpm-copy-root]:has(> img[data-xpm-latex])';
 const UNTYPED = 'button, [role="button"], a, pre, code';
 const FONT_SIZED = /e[mx]$/;
+const OVERLAY = 'img[data-xpm-latex], img[src^="data:image/gif"]';
+const DISPLAY_HINT = '.cPGBZb';
+const INLINE_HINT = '.mTEjhd';
+const PHRASING = 'span, strong, b, em, i, u, a, mark';
+const GLUED_BEFORE = /[([{]$/;
+const GLUED_AFTER = /^[.,;:!?)\]}]/;
+const NEVER_MOVED = 'table, h1, h2, h3, h4, h5, h6, [role="heading"], strong, b, th, dt, summary, a';
+const OPENING = /[([{]/g;
+const CLOSING = /[)\]}]/g;
+const JOINED = /^\s*[:)\]}]/;
 const RELATION_CODES = ['3D', '3C', '3E', '2248', '2260', '2261', '2264', '2265', '223C', '2243', '2245', '221D', '2192', '21D2', '21D4', '2208', '2282', '2286'];
 const RELATION_GLYPHS = [
   '.mrel',
@@ -100,12 +110,17 @@ function isTypeset(svg: Element): boolean {
     MATH_FAMILY.test(`${text.getAttribute('style') ?? ''} ${text.getAttribute('font-family') ?? ''}`) || MATH_CHAR.test(text.textContent ?? ''));
 }
 
-function holderOf(svg: Element, piece: Element): Element {
-  const up = svg.parentElement;
-  if (!up || up === piece) return svg;
-  const spare = [...up.children].filter((el) => el !== svg);
-  const isHolder = up.matches(MARKED) || spare.some((el) => el.localName === 'math' || el.querySelector('math') !== null);
-  return isHolder && spare.every((el) => el.localName === 'img' || el.localName === 'math' || el.querySelector('math') !== null) ? up : svg;
+function isMathOnly(node: Node, depth: number): boolean {
+  if (!(node instanceof Element)) return node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim();
+  if (node.localName === 'math' || node.matches(OVERLAY)) return true;
+  if (node.localName === 'svg') return FONT_SIZED.test(node.getAttribute('width') ?? '');
+  return depth < 6 && node.matches('span, div') && [...node.childNodes].every((child) => isMathOnly(child, depth + 1));
+}
+
+function unitOf(el: Element, piece: Element): Element {
+  let unit = el;
+  for (let up = el.parentElement; up && up !== piece && up.matches('span, div') && isMathOnly(up, 0); up = up.parentElement) unit = up;
+  return unit;
 }
 
 function isVeiled(math: Element, piece: Element): boolean {
@@ -151,23 +166,26 @@ function collect(scene: Scene, piece: Element): Formula[] {
     for (let up: Element | null = el; up && up !== piece; up = up.parentElement) if (taken.has(up)) return true;
     return taken.has(piece);
   };
+  const holds = (el: Element): boolean => formulas.some((formula) => el.contains(formula.el));
   const add = (el: Element, kind: Kind, source: Element | null): void => {
     taken.add(el);
     formulas.push({ el, kind, source });
   };
 
   for (const el of piece.querySelectorAll('mjx-container, .katex')) if (!isTaken(el)) add(el, 'box', el);
+  const addUnit = (el: Element, kind: Kind): void => {
+    const unit = unitOf(el, piece);
+    if (isTaken(unit) || holds(unit)) return;
+    add(unit, kind, unit);
+  };
   for (const svg of piece.querySelectorAll('svg')) {
-    if (isTaken(svg) || svg.closest(UNTYPED) || !isTypeset(svg)) continue;
-    const el = holderOf(svg, piece);
-    add(el, 'typeset', el.querySelector('math') ?? el);
+    if (!isTaken(svg) && !svg.closest(UNTYPED) && isTypeset(svg)) addUnit(svg, 'typeset');
   }
   for (const el of piece.querySelectorAll(MARKED)) {
-    if (isTaken(el)) continue;
-    const svg = el.querySelector(':scope > svg');
-    const image = el.querySelector(':scope > img:not([src^="data:image/gif"])');
-    if (svg) add(el, FONT_SIZED.test(svg.getAttribute('width') ?? '') ? 'typeset' : 'shape', el.querySelector('math'));
-    else if (image) add(el, 'shape', el.querySelector('math'));
+    if (isTaken(el) || holds(el)) continue;
+    const svg = el.querySelector('svg');
+    if (svg) addUnit(el, FONT_SIZED.test(svg.getAttribute('width') ?? '') ? 'typeset' : 'shape');
+    else if (el.querySelector(':scope > img:not([src^="data:image/gif"])')) addUnit(el, 'shape');
   }
   for (const math of piece.querySelectorAll('math')) {
     if (isTaken(math)) continue;
@@ -178,6 +196,7 @@ function collect(scene: Scene, piece: Element): Formula[] {
       taken.add(math);
       const near = [...(math.parentElement?.children ?? []), ...(math.parentElement?.parentElement?.children ?? [])];
       const drawn = near.flatMap((el) => (el.matches('svg, img') ? [el] : [...el.querySelectorAll('svg, img')]))
+        .filter((el) => !el.matches(OVERLAY))
         .find((el) => !isTaken(el) && el.getBoundingClientRect().width > 3);
       if (drawn) add(drawn, 'shape', math);
     }
@@ -187,19 +206,19 @@ function collect(scene: Scene, piece: Element): Formula[] {
   learnFamilies(doc, inline.filter(hasText));
   const verdict = (el: Element): string => families.get(signature(el)) ?? 'plain';
   for (const el of inline) {
-    if (isTaken(el)) continue;
+    if (isTaken(el) || holds(el)) continue;
     const own = hasText(el) ? verdict(el) : 'plain';
     if (own === 'plain' && !(hasText(el) && isSpelled(el)) && !isStacked(scene, el)) continue;
     let top = el;
     for (let up = el.parentElement; up && up !== piece && up.matches(TEXT_TAGS) && isInline(look(up)); up = up.parentElement) {
-      if (hasText(up) && verdict(up) === 'plain') break;
+      if ((hasText(up) && verdict(up) === 'plain') || holds(up)) break;
       top = up;
     }
     add(top, own === 'math' ? 'box' : 'serif', top);
   }
 
   for (const el of piece.querySelectorAll('svg, img')) {
-    if (!isTaken(el) && !el.closest(NOT_PROSE.replace(' svg,', '')) && isDrawnFormula(scene, el)) add(el, 'shape', null);
+    if (!isTaken(el) && !el.matches(OVERLAY) && !el.closest(NOT_PROSE.replace(' svg,', '')) && isDrawnFormula(scene, el)) add(el, 'shape', null);
   }
   return formulas;
 }
@@ -216,6 +235,23 @@ function hasRelation(source: Element | null): boolean {
   return signs.some((sign) => RELATION.test(sign)) || (math.querySelector('mfrac') !== null && signs.some((sign) => BINARY.test(sign)));
 }
 
+function fits(drawings: readonly Element[]): FormulaMark[] {
+  const read = drawings.map((svg) => {
+    const [, , width = 0, height = 0] = (svg.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
+    const wide = svg.getAttribute('width') ?? '';
+    const tall = svg.getAttribute('height') ?? '';
+    const scales = [wide.endsWith('em') ? parseFloat(wide) / width : NaN, tall.endsWith('em') ? parseFloat(tall) / height : NaN].filter((n) => Number.isFinite(n) && n > 0);
+    const sizes = [...svg.querySelectorAll('text')].map((text) =>
+      parseFloat(/font-size:\s*([\d.]+)px/.exec(text.getAttribute('style') ?? '')?.[1] ?? text.getAttribute('font-size') ?? ''));
+    return { svg, scale: scales.length > 0 ? Math.min(...scales) : NaN, size: Math.max(0, ...sizes.filter(Number.isFinite)) };
+  });
+  const size = Math.max(0, ...read.map((each) => each.size));
+  return read.flatMap(({ svg, scale }): FormulaMark[] => {
+    const step = Math.round(20 / (size * scale));
+    return Number.isFinite(step) && step !== 20 && step >= 10 && step <= 40 ? [[`formula-fit-${step}`, svg]] : [];
+  });
+}
+
 function isAlone(block: Element, formula: Element, range: Range): boolean {
   const walker = block.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, (node) =>
     node === formula ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
@@ -227,27 +263,86 @@ function isAlone(block: Element, formula: Element, range: Range): boolean {
   return true;
 }
 
+function isBreak({ look }: Scene, node: Node): boolean {
+  if (!(node instanceof Element) || isMathOnly(node, 0)) return false;
+  return node.localName === 'br' || !isInline(look(node));
+}
+
+function beside(node: Node, side: 'previousSibling' | 'nextSibling'): Node | null {
+  let next = node[side];
+  while (next && (next.nodeType === Node.COMMENT_NODE || (next.nodeType === Node.TEXT_NODE && !next.textContent?.trim()))) next = next[side];
+  return next;
+}
+
+function endsLine(scene: Scene, unit: Element, side: 'previousSibling' | 'nextSibling', piece: Element): boolean {
+  for (let at: Element = unit; at !== piece; ) {
+    const next = beside(at, side);
+    if (next) return isBreak(scene, next);
+    const up = at.parentElement;
+    if (!up) break;
+    if (up.localName === 'li') return unit.querySelector('[data-xpm-math-type="block"]') !== null || unit.getAttribute('data-xpm-math-type') === 'block';
+    if (!up.matches(PHRASING) && !isInline(scene.look(up))) return true;
+    at = up;
+  }
+  return true;
+}
+
+function isDisplayed(scene: Scene, unit: Element, piece: Element): boolean {
+  if (unit.matches(DISPLAY_HINT) || unit.closest(DISPLAY_HINT) || unit.querySelector(DISPLAY_HINT)) return true;
+  if (unit.closest(INLINE_HINT) || unit.querySelector(INLINE_HINT)) return false;
+  return endsLine(scene, unit, 'previousSibling', piece) && endsLine(scene, unit, 'nextSibling', piece);
+}
+
+function isMovable(unit: Element, block: Element, units: ReadonlySet<Element>): boolean {
+  if (unit.closest(NEVER_MOVED)) return false;
+  let before = '';
+  for (let at: Element = unit; at !== block; ) {
+    for (let node: Node | null = at.previousSibling; node && before.length < 400; node = node.previousSibling) before = (node.textContent ?? '') + before;
+    for (const side of ['previousSibling', 'nextSibling'] as const) {
+      const next = beside(at, side);
+      if (next instanceof Element && (units.has(next) || [...units].some((other) => next.contains(other) && isMathOnly(next, 0)))) return false;
+      if (side === 'nextSibling' && next && JOINED.test(next.textContent ?? '')) return false;
+    }
+    const up = at.parentElement;
+    if (!up) break;
+    at = up;
+  }
+  return (before.match(OPENING)?.length ?? 0) <= (before.match(CLOSING)?.length ?? 0);
+}
+
 export function readFormulas(scene: Scene, piece: Element): FormulaMark[] {
   const marks: FormulaMark[] = [];
   const range = scene.doc.createRange();
-  for (const { el, kind, source } of collect(scene, piece)) {
+  const formulas = collect(scene, piece);
+  const units = new Set(formulas.map(({ el }) => el));
+  for (const { el, kind, source } of formulas) {
     marks.push(['formula', el], [`formula-${kind}`, el]);
+    const isUnit = kind === 'typeset';
+    if (isUnit) {
+      const drawings = el.localName === 'svg' ? [el] : [...el.querySelectorAll('svg')];
+      if (drawings.length > 1) marks.push(['formula-pieces', el]);
+      marks.push(...fits(drawings));
+    }
     if (el.closest('table, h1, h2, h3, h4, h5, h6, [role="heading"]')) continue;
     let block: Element = el.parentElement ?? piece;
     while (block !== piece && isInline(scene.look(block))) block = block.parentElement ?? piece;
     const display = el.closest('.katex-display');
-    const isNative = (display !== null && piece.contains(display)) || el.getAttribute('display') === 'block' || el.getAttribute('display') === 'true' ||
-      el.getAttribute('data-xpm-math-type') === 'block';
-    if (block.localName !== 'li' && isAlone(block, el, range)) {
+    const isNative = (display !== null && piece.contains(display)) || el.getAttribute('display') === 'block' || el.getAttribute('display') === 'true';
+    const isShown = isUnit ? isDisplayed(scene, el, piece) : block.localName !== 'li' && isAlone(block, el, range);
+    if (isShown) {
       marks.push(['formula-block', el]);
       if (kind === 'shape') marks.push(['formula-scroll', block]);
       for (let row: Element | null = block; row && piece.contains(row); row = row.parentElement) {
         if (row === piece && !piece.matches('p, div')) break;
-        if (row.matches('li, td, th') || (row !== block && !isAlone(row, el, range))) break;
+        if (row.matches('li, td, th') || !isAlone(row, el, range)) break;
         marks.push(['formula-row', row]);
       }
     } else if (isNative) marks.push(['formula-block', el]);
-    else if (hasRelation(source)) marks.push(['formula-line', el]);
+    else if (hasRelation(source) && isMovable(el, block, units)) marks.push(['formula-line', el]);
+    if (isUnit && !isShown) {
+      if (GLUED_BEFORE.test(beside(el, 'previousSibling')?.textContent ?? '')) marks.push(['formula-glue-start', el]);
+      if (GLUED_AFTER.test(beside(el, 'nextSibling')?.textContent ?? '')) marks.push(['formula-glue-end', el]);
+    }
   }
   range.detach();
   return marks;
