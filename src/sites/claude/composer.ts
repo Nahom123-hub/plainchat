@@ -9,7 +9,7 @@ export interface Dock {
 }
 
 const shells = new WeakSet<Element>();
-const GAPS = [0, 8, 16, 24, 32, 40, 48, 64] as const;
+const decor = new WeakSet<Element>();
 
 function isPainted(el: Element): boolean {
   const look = lookAt(el);
@@ -58,26 +58,35 @@ export function findDock({ doc, found }: Scene, bounds: DOMRect | null): Dock | 
   return null;
 }
 
-export function markColumn({ doc, found }: Scene, inner: Element): Element | null {
+function isBlank(el: Element): boolean {
+  return !el.matches(`${CONTROLS}, ${INPUTS}, ${OVERLAYS}`) && !el.querySelector(`${CONTROLS}, ${INPUTS}, ${OVERLAYS}, input, img, p, h1, h2, h3`) && !isTextLeaf(el) && ![...el.querySelectorAll('*')].some(isTextLeaf);
+}
+
+export function clearFrame({ doc, found }: Scene, { box, input }: Dock): void {
   const view = doc.defaultView ?? window;
-  const box = boxOf(inner);
-  for (const el of [inner, ...chain(inner)]) {
-    const rect = boxOf(el);
-    if (rect.width > box.width + 72) return null;
-    if (!/px$/.test(view.getComputedStyle(el).maxWidth)) continue;
-    const outer = el.parentElement ? boxOf(el.parentElement) : null;
-    if (!outer || rect.width < 420 || !near((rect.left + rect.right) / 2, (outer.left + outer.right) / 2, 12)) continue;
-    const gap = GAPS.reduce((best, value) => (Math.abs(value - (rect.width - box.width)) < Math.abs(best - (rect.width - box.width)) ? value : best));
-    found.part('column', el);
-    found.part(`gap-${gap}`, el);
-    return el;
+  const rect = boxOf(box);
+  const inside = [...box.querySelectorAll('*')].filter((el) => !input.contains(el) && !(el.parentElement?.closest('svg')) && !el.closest(CONTROLS));
+  const around = chain(box).slice(0, 5).flatMap((el) => [...el.children]).filter((el) => !el.contains(box));
+  for (const el of [...inside, ...around]) {
+    if (decor.has(el) && isBlank(el)) {
+      found.part('deco', el);
+      continue;
+    }
+    const own = boxOf(el);
+    if (own.width < rect.width * 0.5 || own.width > rect.width + 80 || own.height > rect.height + 200) continue;
+    if (own.bottom < rect.top - 12 || own.top > rect.bottom + 4 || own.left < rect.left - 40 || own.right > rect.right + 40) continue;
+    const style = view.getComputedStyle(el);
+    if (!/absolute|fixed/.test(style.position) || !isBlank(el)) continue;
+    if (style.pointerEvents !== 'none' && !sameBox(own, rect, 6) && !el.matches('canvas, svg')) continue;
+    decor.add(el);
+    found.part('deco', el);
   }
-  return null;
 }
 
 export function markDock(scene: Scene, dock: Dock): void {
   const { doc, found, width } = scene;
   const { box, input } = dock;
+  clearFrame(scene, dock);
   const rect = boxOf(box);
   const controls = [...box.querySelectorAll(CONTROLS)]
     .filter((el) => !input.contains(el) && !el.parentElement?.closest(CONTROLS))
@@ -99,9 +108,7 @@ export function markDock(scene: Scene, dock: Dock): void {
     const skin = [el, ...el.children].map((piece) => ({ piece, paint: paintNow(piece) }))
       .find(({ piece, paint }) => isFilled(paint) && !(piece instanceof SVGElement) && !(piece.matches(':hover') && paint.chroma < 60));
     if (!skin) continue;
-    const isVivid = skin.paint.chroma >= 60;
-    const isStrong = el === last?.el && ground !== null && Math.abs(skin.paint.light - ground.light) >= 0.4;
-    if (isVivid || isStrong) {
+    if (skin.paint.chroma >= 60 || (el === last?.el && ground !== null && Math.abs(skin.paint.light - ground.light) >= 0.4)) {
       found.part('send', el);
       if (skin.piece !== el) found.part('send-skin', skin.piece);
     }
@@ -113,7 +120,9 @@ export function markDock(scene: Scene, dock: Dock): void {
     end: sorted.filter(({ isStart }) => !isStart).map(({ el }) => el),
     hasText: measureText(input).width > 0,
   });
-  const shape = shapeDock(scene, dock, row);
+  const [end, before] = [...row].sort((a, b) => (isRtl ? a.box.left - b.box.left : b.box.right - a.box.right));
+  const isVoice = end !== undefined && before !== undefined && found.has('voice', end.el);
+  const shape = shapeDock(scene, dock, row, isVoice ? end.el : null);
   if (!shape) for (const name of ['bar', 'bar-in', 'bar-start', 'bar-end', 'extra']) delete found.parts[name];
 
   for (const control of doc.querySelectorAll(CONTROLS)) {
@@ -123,6 +132,9 @@ export function markDock(scene: Scene, dock: Dock): void {
     const isUnder = own.top >= rect.bottom - 2 && own.top <= rect.bottom + 48 && own.left >= rect.left - 24 && own.right <= rect.right + 24;
     if (isUnder) {
       found.part('quiet', control);
+      found.part('under', control);
+      const list = control.parentElement;
+      if (list && list.childElementCount > 1 && [...list.children].every((el) => el.matches(CONTROLS)) && (doc.defaultView ?? window).getComputedStyle(list).display.includes('flex')) found.part('under-list', list);
       continue;
     }
     if (!near(own.width, own.height, 10) || !control.querySelector('svg') || own.width > 44) continue;

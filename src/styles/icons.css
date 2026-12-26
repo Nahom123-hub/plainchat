@@ -777,3 +777,13 @@ html[data-plainchat="on"] #gemini-full-app-root aside[data-test-id="side-nav"] b
     --pc-glyph-ink: GrayText;
   }
 }
+
+html[data-plainchat="on"] [data-pc-region="composer"] mat-icon:is([fonticon="add"], [fonticon="add_2"], [fonticon="plus"]),
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] [jslog^="300142;"] span[style*="FILL"] {
+  --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12h16M12 4v16'/></svg>");
+}
+
+html[data-plainchat="on"] [data-pc-region="composer"] mat-icon[fonticon="arrow_upward"],
+html[data-plainchat="on"] #gemini-full-app-root [data-pc-region="composer"] [data-test-id="send-button"] span[style*="FILL"] {
+  --pc-glyph: var(--pc-send-arrow);
+}

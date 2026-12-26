@@ -1,5 +1,6 @@
 import { capturePage } from './core/capture';
 import { createEngine } from './core/engine';
+import { insertPrompt } from './core/insert';
 import type { Reply, Request } from './core/messages';
 import { type Layout, SPACING } from './core/settings';
 import { getAuto, getLayout, onAutoChanged, onLayoutChanged } from './core/storage';
@@ -83,6 +84,14 @@ if (adapter) {
 
   chrome.runtime.onMessage.addListener(
     (request: Request, _sender, reply: (value: Reply) => void) => {
+      if (typeof request === 'object') {
+        if (request.type !== 'insert' || typeof request.text !== 'string') return;
+        void insertPrompt(document, request.text).then(
+          (inserted) => reply({ active, inserted }),
+          () => reply({ active, inserted: 'failed' }),
+        );
+        return true;
+      }
       if (request === 'toggle') {
         touched = true;
         apply(!active);

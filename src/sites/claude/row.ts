@@ -1,6 +1,8 @@
 import { PART_ATTR } from '../../core/tagger';
 import type { Dock } from './composer';
-import { boxOf, chain, CONTROLS, near, type Scene } from './scene';
+import { isFilled, lookAt, paintNow } from './look';
+import { nameOf } from './icons';
+import { boxOf, chain, CONTROLS, isTextLeaf, near, type Scene } from './scene';
 
 export type Mode = 'one' | 'two';
 
@@ -70,6 +72,29 @@ function show(box: Element, mode: Mode): void {
   if (now && now !== mode) box.setAttribute(PART_ATTR, parts.map((part) => (part === now ? mode : part)).join(' '));
 }
 
+function swapPart(el: Element, drop: readonly string[], add: readonly string[]): void {
+  const parts = (el.getAttribute(PART_ATTR)?.split(' ') ?? []).filter((part) => !drop.includes(part) && !add.includes(part));
+  el.setAttribute(PART_ATTR, [...parts, ...add].join(' '));
+}
+
+function wake(box: Element): void {
+  const isResting = box.getAttribute(PART_ATTR)?.split(' ').includes('rest');
+  if (!isResting) return;
+  const last = [...box.querySelectorAll(CONTROLS)].filter((el) => {
+    const own = boxOf(el);
+    return own.width >= 26 && own.height <= 44 && near(own.width, own.height, 6);
+  }).at(-1);
+  if (!last) return;
+  const paint = [last, ...last.children].filter((el) => !(el instanceof SVGElement)).map(paintNow).find((own) => isFilled(own));
+  const name = nameOf(last);
+  if (name !== 'send' && !(paint && (paint.chroma >= 60 || Math.abs(paint.light - (lookAt(box)?.light ?? paint.light)) >= 0.4) && !last.matches(':hover'))) return;
+  if (name === null && !last.getAttribute(PART_ATTR)?.includes('dock-icon') && last.hasAttribute('aria-haspopup')) return;
+  swapPart(box, ['rest'], []);
+  swapPart(last, ['voice'], ['dock-icon', 'send']);
+  const [icon, more] = last.querySelectorAll('svg');
+  if (icon && !more && name !== 'stop') swapPart(icon, ['ic-voice'], ['ic', 'ic-send']);
+}
+
 function watch(box: Element, input: Element): void {
   if (watched.get(box) === input) return;
   watched.set(box, input);
@@ -78,6 +103,7 @@ function watch(box: Element, input: Element): void {
   const sync = (): void => {
     if (!box.isConnected || watched.get(box) !== input || !doc.documentElement.hasAttribute(ROOT_ATTR)) {
       edits.disconnect();
+      swaps.disconnect();
       sizes.disconnect();
       if (watched.get(box) === input) watched.delete(box);
       return;
@@ -91,6 +117,10 @@ function watch(box: Element, input: Element): void {
     width = next;
     sync();
   });
+  const swaps = new MutationObserver((records) => {
+    if (records.some(({ target }) => !input.contains(target))) wake(box);
+  });
+  swaps.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-label'] });
   edits.observe(input, { childList: true, characterData: true, subtree: true });
   sizes.observe(box);
 }
@@ -109,7 +139,7 @@ function quantize(value: number): number {
   return Math.min(LIMIT, Math.ceil(value / STEP) * STEP);
 }
 
-export function shapeDock({ doc, found }: Scene, { box, input }: Dock, row: readonly Item[]): boolean {
+export function shapeDock({ doc, found }: Scene, { box, input }: Dock, row: readonly Item[], voice: Element | null): boolean {
   const view = doc.defaultView ?? window;
   const rect = boxOf(box);
   if (row.length === 0 || box.contains(doc.activeElement) && doc.activeElement !== input && !input.contains(doc.activeElement) && doc.activeElement?.matches('input, textarea')) return false;
@@ -135,7 +165,11 @@ export function shapeDock({ doc, found }: Scene, { box, input }: Dock, row: read
       const own = boxOf(child);
       if (own.height < 4 || own.width < 4) continue;
       const style = view.getComputedStyle(child);
-      if (/absolute|fixed/.test(style.position) || style.visibility === 'hidden') continue;
+      if (/absolute|fixed/.test(style.position)) {
+        if (isTextLeaf(child)) found.part('hint', child);
+        continue;
+      }
+      if (style.visibility === 'hidden') continue;
       extras.push(child);
       if (el === box || outer.includes(el)) found.part('extra', child);
     }
@@ -164,11 +198,12 @@ export function shapeDock({ doc, found }: Scene, { box, input }: Dock, row: read
   }
 
   const head = start.length > 0 ? quantize(7 + spanOf(start) + 4) : 24;
-  const tail = quantize(7 + spanOf(end) + 8);
+  const tail = quantize(7 + spanOf(end) + 8 + (voice ? 40 : 0));
   plans.set(box, { input, head, tail, locked: extras.length > 0 });
   const mode = decide(box);
   show(box, mode);
   found.part(mode, box);
+  if (voice) found.part('rest', box);
   if (view.getComputedStyle(box).position === 'static') anchors.add(box);
   if (anchors.has(box)) found.part('anchor', box);
   found.part('editor', editor);

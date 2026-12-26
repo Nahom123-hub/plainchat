@@ -2043,3 +2043,63 @@ html[data-plainchat="on"] :is([data-pc-region="assistantMessage"], :where(model-
 html[data-plainchat="on"] :is([data-pc-region="assistantMessage"], :where(model-response)) message-content .markdown table:not(table-block *) :is(th, td):last-child {
   padding-inline-end: 0 !important;
 }
+
+html[data-plainchat="on"] input-area-v2 .input-buttons-wrapper-bottom {
+  position: relative !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .trailing-actions-wrapper:not(:has(.send-button-container, .send-button, .gemini-live-button, button[aria-pressed="true"])) .input-buttons-wrapper-bottom::before,
+html[data-plainchat="on"] input-area-v2 .trailing-actions-wrapper:not(:has(.send-button-container, .send-button, .gemini-live-button, button[aria-pressed="true"])) .input-buttons-wrapper-bottom::after {
+  content: "" !important;
+  box-sizing: border-box !important;
+  pointer-events: none !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .trailing-actions-wrapper:not(:has(.send-button-container, .send-button, .gemini-live-button, button[aria-pressed="true"])) .input-buttons-wrapper-bottom::after {
+  order: 9 !important;
+  flex: none !important;
+  width: var(--pc-control-size) !important;
+  height: var(--pc-control-size) !important;
+  border-radius: 50% !important;
+  background: var(--pc-send-rest-bg) !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .trailing-actions-wrapper:not(:has(.send-button-container, .send-button, .gemini-live-button, button[aria-pressed="true"])) .input-buttons-wrapper-bottom::before {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 0 0 0 auto !important;
+  width: var(--pc-control-size) !important;
+  height: var(--pc-control-size) !important;
+  margin-block: auto !important;
+  background: var(--pc-send-rest-text) !important;
+  mask: var(--pc-send-arrow) center / var(--pc-send-arrow-size) no-repeat !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .send-button-container.visible {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-plainchat="on"] input-area-v2 .mic-button-container {
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-plainchat="on"] rich-textarea.enterprise .ql-editor.ql-blank::after {
+  content: none !important;
+}
+
+html[data-plainchat="on"] rich-textarea.enterprise .ql-editor.ql-blank::before {
+  inset-inline: 0 !important;
+}
+
+html[data-plainchat="on"] input-area-v2 button.input-area-switch .logo-pill-label-container {
+  gap: 6px !important;
+}
+
+html[data-plainchat="on"] input-area-v2 button.input-area-switch .dropdown-icon {
+  margin: 0 !important;
+}

@@ -1,11 +1,12 @@
 import type { Detection } from '../../core/types';
 import { currentPlace } from './gate';
-import { findDock, findGreeting, markColumn, markDock } from './composer';
+import { findDock, findGreeting, markDock } from './composer';
 import { markOtherIcons, markSideIcons } from './icons';
 import { markOverlays } from './overlays';
 import { boxOf, chain, CONTROLS, Findings, near, type Scene } from './scene';
 import { findPanels, findSide, markSide, paintBehind } from './shell';
 import { findThread } from './thread';
+import { widen } from './width';
 
 function markGlyphs({ doc, found }: Scene): void {
   for (const el of doc.querySelectorAll('button span, a[href] span, button i, a[href] i, [role="button"] span, [role^="menuitem"] span')) {
@@ -42,7 +43,7 @@ export function detectClaude(doc: Document): Detection | null {
   skip.add(dock.box);
   const thread = place === 'chat' ? findThread(scene, dock.box, rect, skip) : { bubbles: [], answers: [] };
   markDock(scene, dock);
-  markColumn(scene, dock.box);
+  widen(scene, dock.box, rect.bottom);
   if (place === 'home') findGreeting(scene, dock);
   markOverlays(scene);
 
@@ -51,16 +52,13 @@ export function detectClaude(doc: Document): Detection | null {
   if (side) paintBehind(scene, side, null, skip);
   if (first) {
     paintBehind(scene, first, null, skip);
-    markThreadColumn(scene, first, rect);
+    const lane = [first, ...chain(first)].find((el) => boxOf(el).width >= 420);
+    const start = thread.answers[0] ?? lane;
+    if (start) widen(scene, start, 0);
     markActions(scene, first, dock.box, rect);
   }
   markOtherIcons(scene, side, dock.box, place === 'home' && !doc.location.pathname.startsWith('/project'), skip);
   return { view: place === 'home' ? 'claude-home' : 'claude-chat', regions: found.regions, parts: found.parts };
-}
-
-function markThreadColumn(scene: Scene, first: Element, dock: DOMRect): void {
-  const lane = chain(first).find((el) => boxOf(el).width >= dock.width - 40);
-  if (lane) markColumn(scene, lane);
 }
 
 function markActions({ found }: Scene, first: Element, composer: Element, dock: DOMRect): void {

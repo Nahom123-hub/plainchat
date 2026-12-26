@@ -50,6 +50,8 @@ html[data-plainchat="on"] {
   --pc-action-size: 32px;
   --pc-action-icon: 24px;
   --pc-jump-size: 32px;
+  --pc-send-arrow: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='m5 11 7-7 7 7M12 20V4'/></svg>");
+  --pc-send-arrow-size: 20px;
   --pc-thumb: 122px;
   --pc-attach-room: 31px;
   --pc-sent-thumb: 80px;
@@ -92,6 +94,8 @@ html[data-plainchat="on"][data-plainchat-theme="light"] {
   --pc-composer-shadow: 0 0 0 1px #0000000a, 0 2px 8px #0000000a, 0 4px 80px 8px #00000006;
   --pc-composer-hover: #f3f3f3;
   --pc-send-bg: #3a83f7;
+  --pc-send-rest-bg: #9cc1fb;
+  --pc-send-rest-text: #ffffff;
   --pc-send-text: #ffffff;
   --pc-primary-bg: #0d0d0d;
   --pc-primary-text: #ffffff;
@@ -138,6 +142,8 @@ html[data-plainchat="on"][data-plainchat-theme="dark"] {
   --pc-composer-shadow: inset 0 0 1px #ffffff33;
   --pc-composer-hover: #414141;
   --pc-send-bg: #2c67c5;
+  --pc-send-rest-bg: #2e4b7a;
+  --pc-send-rest-text: #989898;
   --pc-send-text: #ffffff;
   --pc-primary-bg: #ffffff;
   --pc-primary-text: #0d0d0d;

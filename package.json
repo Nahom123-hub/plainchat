@@ -1,11 +1,12 @@
 {
   "name": "plainchat",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "Personal-use extension that restyles claude.ai into a plain, familiar chat layout.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "package": "npm run build && node scripts/package.mjs"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",

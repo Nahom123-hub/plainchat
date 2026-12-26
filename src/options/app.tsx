@@ -3,7 +3,7 @@ import type { Layout } from '../core/settings';
 import { setAuto, setMathLines, setSpacing } from '../core/storage';
 import { loadSettings, saveSettings, type Settings } from './data';
 import { General } from './general';
-import { type PromptChanges, setPromptChanges } from './prompts';
+import { type PromptChanges, setPromptChanges, setPromptId } from './prompts';
 import { Prompts } from './prompts-section';
 import { Spacing } from './spacing';
 
@@ -22,8 +22,9 @@ export function App() {
         () => setError("Couldn't read your settings. Reload this page."),
       );
     };
-    const onStored = (_changes: unknown, area: string) => {
-      if (area === 'local' && !document.hasFocus()) load();
+    const onStored = (changes: Record<string, unknown>, area: string) => {
+      if (area !== 'local') return;
+      if (!document.hasFocus() || 'auto' in changes || 'promptId' in changes) load();
     };
     load();
     chrome.storage.onChanged.addListener(onStored);
@@ -65,7 +66,12 @@ export function App() {
       {settings && (
         <>
           <Spacing layout={settings.layout} onChange={changeLayout} />
-          <Prompts changes={settings.prompts} onChange={changePrompts} />
+          <Prompts
+            changes={settings.prompts}
+            selected={settings.promptId}
+            onChange={changePrompts}
+            onSelect={(promptId) => save({ promptId }, () => setPromptId(promptId))}
+          />
           <General
             settings={settings}
             onAuto={(auto) => save({ auto }, () => setAuto(auto))}

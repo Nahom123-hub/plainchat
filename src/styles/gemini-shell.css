@@ -91,3 +91,29 @@ html[data-plainchat="on"] #gemini-full-app-root aside span:has(> [data-pc-region
 html[data-plainchat="on"] #gemini-full-app-root aside [data-pc-region="sidebarItem"] > span {
   column-gap: var(--pc-item-gap) !important;
 }
+
+html[data-plainchat="on"] #gemini-full-app-root [data-chat-composer-dock] form:not(:has([data-test-id="send-button"], [data-test-id="stop-button"], button[aria-pressed="true"])) div:has(> button[aria-keyshortcuts$="+Shift+D"]) {
+  position: relative !important;
+  box-sizing: content-box !important;
+  padding-inline-end: calc(var(--pc-control-size) + 8px) !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-chat-composer-dock] form:not(:has([data-test-id="send-button"], [data-test-id="stop-button"], button[aria-pressed="true"])) div:has(> button[aria-keyshortcuts$="+Shift+D"])::before,
+html[data-plainchat="on"] #gemini-full-app-root [data-chat-composer-dock] form:not(:has([data-test-id="send-button"], [data-test-id="stop-button"], button[aria-pressed="true"])) div:has(> button[aria-keyshortcuts$="+Shift+D"])::after {
+  content: "" !important;
+  box-sizing: border-box !important;
+  position: absolute !important;
+  inset: 0 0 0 auto !important;
+  width: var(--pc-control-size) !important;
+  height: var(--pc-control-size) !important;
+  margin-block: auto !important;
+  border-radius: 50% !important;
+  background: var(--pc-send-rest-bg) !important;
+  pointer-events: none !important;
+}
+
+html[data-plainchat="on"] #gemini-full-app-root [data-chat-composer-dock] form:not(:has([data-test-id="send-button"], [data-test-id="stop-button"], button[aria-pressed="true"])) div:has(> button[aria-keyshortcuts$="+Shift+D"])::after {
+  border-radius: 0 !important;
+  background: var(--pc-send-rest-text) !important;
+  mask: var(--pc-send-arrow) center / var(--pc-send-arrow-size) no-repeat !important;
+}

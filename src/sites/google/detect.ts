@@ -1,8 +1,10 @@
 import { createLooker, type Look, type Looker, type Paint } from '../../core/look';
-import { REGION_ATTR } from '../../core/tagger';
+import { PART_ATTR, REGION_ATTR } from '../../core/tagger';
 import type { Detection, Region } from '../../core/types';
 import { findAnswers, readAnswer } from './answer';
 import { currentView } from './gate';
+import { markActions, markBoxIcons, markBubbleIcons, markRailIcons } from './icons';
+import { markRound, shapeRow } from './row';
 
 const INPUTS = 'textarea, [role="textbox"], [contenteditable]:not([contenteditable="false"])';
 const CONTROLS = 'a[href], button, [role="button"], input[type="submit"], input[type="button"]';
@@ -459,7 +461,8 @@ export function detectGoogle(doc: Document): Detection | null {
   const composer = findComposer(scene);
   if (composer) {
     const box = composer.getBoundingClientRect();
-    columns.set(doc, { left: box.left, right: box.right });
+    const spare = composer.getAttribute(PART_ATTR)?.split(' ').includes('wide') ? 10 : 0;
+    columns.set(doc, { left: box.left + spare, right: box.right - spare });
   }
   const column = columns.get(doc);
   if (!column) return null;
@@ -485,6 +488,10 @@ export function detectGoogle(doc: Document): Detection | null {
     }
   }
 
+  if (rail) markRailIcons(scene, rail);
+  for (const bubble of found.regions.userMessage ?? []) markBubbleIcons(scene, bubble);
+  markActions(scene, answers);
+
   const first = found.regions.userMessage?.values().next().value ?? answers[0];
   if (first) paintBehind(scene, first, null);
   if (tabs) paintBehind(scene, tabs, null);
@@ -494,6 +501,14 @@ export function detectGoogle(doc: Document): Detection | null {
     paintDock(scene, composer);
     markControls(scene, composer, rail, tabs, answers, panels);
     if (!first) findGreeting(scene, composer);
+    if (found.is('composer', composer)) {
+      markBoxIcons(scene, composer);
+      const input = found.regions.composerInput?.values().next().value;
+      if (view === 'google-answer' && input) {
+        markRound(scene, composer);
+        shapeRow(scene, composer, input);
+      }
+    }
   }
   if (view === 'google-answer') {
     for (const el of found.regions.page ?? []) found.part('page', el);

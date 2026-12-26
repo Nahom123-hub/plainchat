@@ -51,7 +51,7 @@ export function iconsOf({ found }: Scene, control: Element): Element[] {
   });
 }
 
-function nameOf(control: Element): Icon | null {
+export function nameOf(control: Element): Icon | null {
   for (const attribute of ['aria-label', 'data-testid']) {
     const icon = NAMES.get(control.getAttribute(attribute)?.trim().toLowerCase() ?? '');
     if (icon) return icon;
@@ -174,7 +174,7 @@ export function markDockIcons(scene: Scene, { start, end, hasText }: DockItems):
       else if (name === 'send' || hasText) put(scene, el, 'send');
       continue;
     }
-    if (el === last && round.length >= 2) found.part('voice', el);
+    if (el === last && round.length >= 2 && (name === 'voice' || (name === null && round.length === 2))) found.part('voice', el);
     if (name) put(scene, el, name);
     else if (round.length === 2) put(scene, el, el === last ? 'voice' : 'mic');
   }

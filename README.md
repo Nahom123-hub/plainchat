@@ -17,6 +17,7 @@ These files always hold the latest version. Sign in to GitHub first, because the
 
 1. `npm ci`
 2. `npm run build`
+3. `npm run package` to also refresh the files in `downloads`
 
 This creates `dist/chromium` (Edge and Chrome) and `dist/firefox`.
 
@@ -40,7 +41,7 @@ Firefox removes temporary add-ons when it closes. A permanent install needs a co
 
 - **Restyle this page** changes the open tab. Click again to restore it.
 - **Auto mode** restyles supported pages whenever they load.
-- **Copy answer style** copies text for your custom instructions.
+- **Add to this chat** puts the chosen answer style in the message box. You press send. **Copy** copies it instead.
 - **Settings** opens a page for spacing, math, prompts, and saving or loading your settings.
 - **Save page layout** downloads the page's structure with its text masked. Look through the file before sharing it.
 
