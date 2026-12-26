@@ -11,13 +11,19 @@ const MATH_FAMILY = /katex|mjx|math|stix|latin modern|computer modern|cmr|cmmi/i
 const SERIF_FAMILY = /^\W*(times|cambria|georgia|serif|cochin|palatino)/i;
 const RELATION = /[=<>\u2190-\u21ff\u2208-\u220b\u2234\u223c-\u2288\u226a\u226b\u27f5-\u27fc]/;
 const BINARY = /[+\-\u2212\u00d7\u00b7\u22c5\u00f7\u00b1*/]/;
+const MATH_CHAR = /[\u{1d400}-\u{1d7ff}]/u;
+const STYLED_WORD = /[\u{1d400}-\u{1d433}\u{1d5a0}-\u{1d66f}]{4}/u;
+const PLAIN_WORDS = /[a-z]{2,}\s+[a-z]{2,}/i;
+const MARKED = '[data-xpm-math-type], [data-xpm-copy-root]:has(> img[data-xpm-latex])';
+const UNTYPED = 'button, [role="button"], a, pre, code';
+const FONT_SIZED = /e[mx]$/;
 const RELATION_CODES = ['3D', '3C', '3E', '2248', '2260', '2261', '2264', '2265', '223C', '2243', '2245', '221D', '2192', '21D2', '21D4', '2208', '2282', '2286'];
 const RELATION_GLYPHS = [
   '.mrel',
   ...RELATION_CODES.flatMap((code) => [`mjx-mo .mjx-c${code}`, `[data-mml-node="mo"] [data-c="${code}"]`]),
 ].join(', ');
 
-type Kind = 'box' | 'solid' | 'shape' | 'serif';
+type Kind = 'box' | 'solid' | 'shape' | 'serif' | 'typeset';
 
 interface Formula {
   readonly el: Element;
@@ -87,6 +93,47 @@ function isDrawnFormula({ look }: Scene, el: Element): boolean {
   return isFormula;
 }
 
+function isTypeset(svg: Element): boolean {
+  if (!svg.querySelector('text')) return false;
+  if (!svg.closest(MARKED) && !FONT_SIZED.test(svg.getAttribute('width') ?? '')) return false;
+  return [...svg.querySelectorAll('text')].slice(0, 40).some((text) =>
+    MATH_FAMILY.test(`${text.getAttribute('style') ?? ''} ${text.getAttribute('font-family') ?? ''}`) || MATH_CHAR.test(text.textContent ?? ''));
+}
+
+function holderOf(svg: Element, piece: Element): Element {
+  const up = svg.parentElement;
+  if (!up || up === piece) return svg;
+  const spare = [...up.children].filter((el) => el !== svg);
+  const isHolder = up.matches(MARKED) || spare.some((el) => el.localName === 'math' || el.querySelector('math') !== null);
+  return isHolder && spare.every((el) => el.localName === 'img' || el.localName === 'math' || el.querySelector('math') !== null) ? up : svg;
+}
+
+function isVeiled(math: Element, piece: Element): boolean {
+  for (let up = math.parentElement; up && up !== piece; up = up.parentElement) {
+    if (up instanceof HTMLElement && up.style.opacity !== '' && Number(up.style.opacity) < 0.1) return true;
+  }
+  return false;
+}
+
+function isStacked({ doc, look }: Scene, el: Element): boolean {
+  const view = doc.defaultView;
+  const [first, second, third] = el.children;
+  if (!view || !first || !second || el.childElementCount > 3 || !look(el)?.display.startsWith('inline')) return false;
+  const last = third ?? second;
+  const top = first.getBoundingClientRect();
+  const bottom = last.getBoundingClientRect();
+  if (top.width === 0 || bottom.width === 0 || bottom.top < top.bottom - 3) return false;
+  if (Math.abs(top.left + top.right - bottom.left - bottom.right) > 6 || (el.textContent?.length ?? 0) > 80 || el.querySelector('svg, img')) return false;
+  if (third) return second.getBoundingClientRect().height <= 2;
+  return parseFloat(view.getComputedStyle(first).borderBottomWidth) > 0 || parseFloat(view.getComputedStyle(second).borderTopWidth) > 0;
+}
+
+function isSpelled(el: Element): boolean {
+  if (el.childElementCount > 8) return false;
+  const text = el.textContent ?? '';
+  return text.length <= 160 && MATH_CHAR.test(text) && !STYLED_WORD.test(text) && !PLAIN_WORDS.test(text);
+}
+
 function wrapperOf(math: Element, piece: Element): Element | null {
   const holder = math.parentElement;
   const wrapper = holder?.parentElement;
@@ -110,11 +157,23 @@ function collect(scene: Scene, piece: Element): Formula[] {
   };
 
   for (const el of piece.querySelectorAll('mjx-container, .katex')) if (!isTaken(el)) add(el, 'box', el);
+  for (const svg of piece.querySelectorAll('svg')) {
+    if (isTaken(svg) || svg.closest(UNTYPED) || !isTypeset(svg)) continue;
+    const el = holderOf(svg, piece);
+    add(el, 'typeset', el.querySelector('math') ?? el);
+  }
+  for (const el of piece.querySelectorAll(MARKED)) {
+    if (isTaken(el)) continue;
+    const svg = el.querySelector(':scope > svg');
+    const image = el.querySelector(':scope > img:not([src^="data:image/gif"])');
+    if (svg) add(el, FONT_SIZED.test(svg.getAttribute('width') ?? '') ? 'typeset' : 'shape', el.querySelector('math'));
+    else if (image) add(el, 'shape', el.querySelector('math'));
+  }
   for (const math of piece.querySelectorAll('math')) {
     if (isTaken(math)) continue;
     const wrapper = wrapperOf(math, piece);
     if (wrapper) add(wrapper, 'box', wrapper);
-    else if (math.getBoundingClientRect().width > 3) add(math, 'solid', math);
+    else if (math.getBoundingClientRect().width > 3 && !isVeiled(math, piece)) add(math, 'solid', math);
     else {
       taken.add(math);
       const near = [...(math.parentElement?.children ?? []), ...(math.parentElement?.parentElement?.children ?? [])];
@@ -124,12 +183,13 @@ function collect(scene: Scene, piece: Element): Formula[] {
     }
   }
 
-  const texts = [...piece.querySelectorAll(TEXT_TAGS)].filter((el) => hasText(el) && !isTaken(el) && !el.closest(NOT_PROSE));
-  learnFamilies(doc, texts);
+  const inline = [...piece.querySelectorAll(TEXT_TAGS)].filter((el) => !isTaken(el) && !el.closest(NOT_PROSE));
+  learnFamilies(doc, inline.filter(hasText));
   const verdict = (el: Element): string => families.get(signature(el)) ?? 'plain';
-  for (const el of texts) {
-    const own = verdict(el);
-    if (own === 'plain' || isTaken(el)) continue;
+  for (const el of inline) {
+    if (isTaken(el)) continue;
+    const own = hasText(el) ? verdict(el) : 'plain';
+    if (own === 'plain' && !(hasText(el) && isSpelled(el)) && !isStacked(scene, el)) continue;
     let top = el;
     for (let up = el.parentElement; up && up !== piece && up.matches(TEXT_TAGS) && isInline(look(up)); up = up.parentElement) {
       if (hasText(up) && verdict(up) === 'plain') break;
@@ -148,7 +208,10 @@ function hasRelation(source: Element | null): boolean {
   if (!source) return false;
   if (source.querySelector(RELATION_GLYPHS)) return true;
   const math = source.localName === 'math' ? source : source.querySelector('math');
-  if (!math) return source.querySelector('.mfrac') !== null && source.querySelector('.mbin') !== null;
+  if (!math) {
+    if ([...source.querySelectorAll('text')].some((text) => RELATION.test(text.textContent ?? ''))) return true;
+    return source.querySelector('.mfrac') !== null && source.querySelector('.mbin') !== null;
+  }
   const signs = [...math.querySelectorAll('mo')].map((mo) => mo.textContent ?? '');
   return signs.some((sign) => RELATION.test(sign)) || (math.querySelector('mfrac') !== null && signs.some((sign) => BINARY.test(sign)));
 }
@@ -173,7 +236,8 @@ export function readFormulas(scene: Scene, piece: Element): FormulaMark[] {
     let block: Element = el.parentElement ?? piece;
     while (block !== piece && isInline(scene.look(block))) block = block.parentElement ?? piece;
     const display = el.closest('.katex-display');
-    const isNative = (display !== null && piece.contains(display)) || el.getAttribute('display') === 'block' || el.getAttribute('display') === 'true';
+    const isNative = (display !== null && piece.contains(display)) || el.getAttribute('display') === 'block' || el.getAttribute('display') === 'true' ||
+      el.getAttribute('data-xpm-math-type') === 'block';
     if (block.localName !== 'li' && isAlone(block, el, range)) {
       marks.push(['formula-block', el]);
       if (kind === 'shape') marks.push(['formula-scroll', block]);

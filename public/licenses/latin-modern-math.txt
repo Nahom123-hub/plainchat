@@ -2,6 +2,11 @@ PlainchatMath.woff2 is a renamed subset of Latin Modern Math (https://ctan.org/p
 by B. Jackowski, P. Strzelczyk and P. Pianowski, on behalf of TeX Users Groups.
 Changes: fewer characters, new font name, WOFF2 format.
 
+PlainchatGlyph.woff2 is a second renamed font made from the same Latin Modern Math
+outlines. Changes: fewer characters, new font name, WOFF2 format, and glyphs moved
+and narrowed to fit the advance widths of STIX Two Math, so that it can redraw
+formulas laid out for that font. It holds no STIX Two Math outlines.
+
 % This is a preliminary version (2006-09-30), barring acceptance from
 % the LaTeX Project Team and other feedback, of the GUST Font License.
 % (GUST is the Polish TeX Users Group, http://www.gust.org.pl)
