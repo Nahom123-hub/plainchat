@@ -1,0 +1,30 @@
+@import "../popup/popup.css";
+@source ".";
+
+:root {
+  --popover: #fff;
+  --popover-foreground: #0d0d0d;
+  --muted: #e8e8e8;
+  --destructive: #c4251a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --popover: #171717;
+    --popover-foreground: #ededed;
+    --muted: #303030;
+  }
+}
+
+@theme inline {
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-destructive: var(--destructive);
+}
+
+@layer base {
+  body {
+    @apply w-auto;
+  }
+}

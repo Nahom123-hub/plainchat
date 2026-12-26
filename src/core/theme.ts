@@ -43,6 +43,10 @@ export interface ThemeWatcher {
   stop(): void;
 }
 
+export function pageStyle(el: Element): string {
+  return (el.getAttribute('style') ?? '').replace(/--pc-[\w-]+\s*:[^;]*;?/g, '').replace(/\s+/g, '');
+}
+
 function isPageThemeAttribute(name: string): boolean {
   if (name === 'class' || name === 'style') return true;
   return (
@@ -56,11 +60,18 @@ export function watchTheme(doc: Document, onTheme: (theme: Theme) => void): Them
   const media = view.matchMedia('(prefers-color-scheme: dark)');
   let settleTimer: number | undefined;
   let observedBody: HTMLElement | null = null;
+  let rootStyle = pageStyle(doc.documentElement);
 
   const detect = (): void => onTheme(detectTheme(doc, read));
 
   const observer = new MutationObserver((records) => {
-    if (records.some((r) => isPageThemeAttribute(r.attributeName ?? ''))) refresh();
+    const nextStyle = pageStyle(doc.documentElement);
+    const isOurs = nextStyle === rootStyle;
+    rootStyle = nextStyle;
+    const isPageChange = (r: MutationRecord): boolean =>
+      isPageThemeAttribute(r.attributeName ?? '') &&
+      !(isOurs && r.attributeName === 'style' && r.target === doc.documentElement);
+    if (records.some(isPageChange)) refresh();
   });
 
   function refresh(): void {

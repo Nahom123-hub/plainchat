@@ -1,10 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import type { Reply, Request } from '../core/messages';
 import { getAuto, onAutoChanged, setAuto } from '../core/storage';
-import { ANSWER_STYLE_PRESET } from '../preset';
+import {
+  getPromptChanges,
+  getPromptId,
+  type ListedPrompt,
+  listPrompts,
+  setPromptId,
+} from '../options/prompts';
 
 async function ask(request: Request): Promise<Reply | null> {
   try {
@@ -20,8 +33,18 @@ export function App() {
   const [auto, setAutoState] = useState<boolean | null>(null);
   const [page, setPage] = useState<Reply | null>(null);
   const [status, setStatus] = useState('');
+  const [prompts, setPrompts] = useState<ListedPrompt[] | null>(null);
+  const [promptId, setPromptIdState] = useState('');
+  const prompt = prompts?.find((item) => item.id === promptId) ?? prompts?.[0];
 
   useEffect(() => {
+    void Promise.all([getPromptChanges(), getPromptId()]).then(
+      ([changes, id]) => {
+        setPromptIdState(id);
+        setPrompts(listPrompts(changes));
+      },
+      () => setStatus("Couldn't read your prompts."),
+    );
     onAutoChanged(setAutoState);
     getAuto().then(setAutoState, () => setStatus("Couldn't read the setting."));
     void ask('status').then((reply) => {
@@ -50,9 +73,19 @@ export function App() {
     setStatus(reply?.file ? `Saved ${reply.file}` : "Couldn't save the layout. Reload the page.");
   }
 
-  async function copy() {
+  async function choose(next: string) {
+    setPromptIdState(next);
     try {
-      await navigator.clipboard.writeText(ANSWER_STYLE_PRESET);
+      await setPromptId(next);
+    } catch {
+      setStatus("Couldn't save your choice.");
+    }
+  }
+
+  async function copy() {
+    if (!prompt?.text) return setStatus('That prompt is empty. Add text in Settings.');
+    try {
+      await navigator.clipboard.writeText(prompt.text);
       setStatus('Copied. Paste it into your custom instructions.');
     } catch {
       setStatus("Couldn't copy. Try again.");
@@ -82,10 +115,28 @@ export function App() {
           onCheckedChange={changeAuto}
         />
       </div>
+      <div className="flex h-9 items-center justify-between gap-3 px-2.5 text-row">
+        <Label htmlFor="prompt" className="shrink-0 font-normal">
+          Answer style
+        </Label>
+        <Select value={prompt?.id ?? ''} onValueChange={choose} disabled={!prompt}>
+          <SelectTrigger id="prompt" size="sm" className="min-w-0 flex-1">
+            <SelectValue placeholder="No prompts" />
+          </SelectTrigger>
+          <SelectContent position="popper" align="end" className="max-w-64 bg-background text-foreground">
+            {prompts?.map((item) => (
+              <SelectItem key={item.id} value={item.id}>
+                {item.name || 'Untitled'}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       <Button
         id="copy"
         variant="ghost"
         className="justify-start rounded-lg px-2.5 font-normal text-row dark:hover:bg-accent"
+        disabled={!prompt}
         onClick={copy}
       >
         Copy answer style
@@ -98,6 +149,14 @@ export function App() {
         onClick={capture}
       >
         Save page layout
+      </Button>
+      <Button
+        id="settings"
+        variant="ghost"
+        className="justify-start rounded-lg px-2.5 font-normal text-row dark:hover:bg-accent"
+        onClick={() => chrome.runtime.openOptionsPage()}
+      >
+        Settings
       </Button>
       <p
         role="status"

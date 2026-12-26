@@ -9,7 +9,8 @@ import { build } from 'esbuild';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 await rm('dist', { recursive: true, force: true });
-await mkdir('dist/chromium/popup', { recursive: true });
+const pages = ['popup', 'options'];
+for (const page of pages) await mkdir(`dist/chromium/${page}`, { recursive: true });
 
 const shared = {
   bundle: true,
@@ -21,28 +22,31 @@ const shared = {
 };
 await build({ ...shared, entryPoints: ['src/content.ts'], outfile: 'dist/chromium/content.js' });
 
-await build({
-  ...shared,
-  entryPoints: ['src/popup/main.tsx'],
-  outfile: 'dist/chromium/popup/popup.js',
-  jsx: 'automatic',
-  minify: true,
-  define: { 'process.env.NODE_ENV': '"production"' },
-});
-
 const tailwind = createRequire(import.meta.url).resolve('@tailwindcss/cli/package.json');
-await promisify(execFile)(process.execPath, [
-  join(dirname(tailwind), 'dist/index.mjs'),
-  '--input', 'src/popup/popup.css',
-  '--output', 'dist/chromium/popup/popup.css',
-  '--minify',
-]);
-const css = await readFile('dist/chromium/popup/popup.css', 'utf8');
-await writeFile('dist/chromium/popup/popup.css', css.replace(/\/\*![\s\S]*?\*\/\n?/g, ''));
+
+for (const page of pages) {
+  await build({
+    ...shared,
+    entryPoints: [`src/${page}/main.tsx`],
+    outfile: `dist/chromium/${page}/${page}.js`,
+    jsx: 'automatic',
+    minify: true,
+    define: { 'process.env.NODE_ENV': '"production"' },
+  });
+  const output = `dist/chromium/${page}/${page}.css`;
+  await promisify(execFile)(process.execPath, [
+    join(dirname(tailwind), 'dist/index.mjs'),
+    '--input', `src/${page}/${page}.css`,
+    '--output', output,
+    '--minify',
+  ]);
+  const css = await readFile(output, 'utf8');
+  await writeFile(output, css.replace(/\/\*![\s\S]*?\*\/\n?/g, ''));
+}
 
 await cp('public', 'dist/chromium', { recursive: true });
 await cp('src/styles', 'dist/chromium/styles', { recursive: true });
-await cp('src/popup/popup.html', 'dist/chromium/popup/popup.html');
+for (const page of pages) await cp(`src/${page}/${page}.html`, `dist/chromium/${page}/${page}.html`);
 
 await cp('dist/chromium', 'dist/firefox', { recursive: true });
 const manifest = JSON.parse(await readFile('public/manifest.json', 'utf8'));

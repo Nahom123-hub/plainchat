@@ -32,7 +32,7 @@ html[data-plainchat="on"]
     mat-icon,
     [class*="icon" i],
     [class*="symbol" i],
-    :where(#gemini-full-app-root span[aria-hidden="true"]:not(:has(*)))
+    :where(#gemini-full-app-root span[aria-hidden="true"]:not(:has(*)), span[aria-hidden="true"][style*="FILL"])
   ) {
   font-family: var(--pc-font-sans) !important;
 }
@@ -201,26 +201,27 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(p, ul, ol, blo
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(h1, h2, h3, h4, h5, h6) {
-  margin-block: 24px 8px !important;
+  margin-block: var(--pc-section-gap) var(--pc-section-inner) !important;
   font-size: var(--pc-text-size) !important;
   font-weight: 600 !important;
   line-height: var(--pc-text-line) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] h1 {
-  font-size: 24px !important;
-  line-height: 32px !important;
+  margin-block-end: calc(var(--pc-section-inner) * 2) !important;
+  font-size: calc(var(--pc-text-size) * 1.5) !important;
+  line-height: calc(var(--pc-text-size) * 2) !important;
   letter-spacing: -0.01em !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] h2 {
-  font-size: 20px !important;
-  line-height: 28px !important;
+  font-size: calc(var(--pc-text-size) * 1.25) !important;
+  line-height: calc(var(--pc-text-size) * 1.75) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] h3 {
-  font-size: 18px !important;
-  line-height: 28px !important;
+  font-size: calc(var(--pc-text-size) * 1.125) !important;
+  line-height: calc(var(--pc-text-size) * 1.75) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(h1, h2, h3, h4, h5, h6):first-child {
@@ -253,9 +254,9 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] blockquote {
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] hr {
   height: 0 !important;
-  margin-block: 32px !important;
+  margin-block: calc(var(--pc-section-gap) * 1.75) !important;
   border: 0 !important;
-  border-top: 1px solid var(--pc-line) !important;
+  border-top: 1px solid var(--pc-line-strong) !important;
   background: none !important;
 }
 
@@ -266,25 +267,77 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] table {
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(th, td) {
-  padding: 8px 24px 8px 0 !important;
+  padding: var(--pc-table-row) 24px var(--pc-table-row) 0 !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--pc-line) !important;
+  border-bottom: 1px solid var(--pc-table-line) !important;
   background: none !important;
-  font-size: var(--pc-ui-size) !important;
-  line-height: var(--pc-ui-line) !important;
+  font-size: var(--pc-table-size) !important;
+  line-height: var(--pc-text-line) !important;
+  vertical-align: top !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
 }
 
-html[data-plainchat="on"] [data-pc-region="assistantMessage"] th {
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(th, thead td, tr.header-row td) {
+  padding-block: calc(var(--pc-table-row) * 0.8) !important;
   border-bottom-color: var(--pc-line-strong) !important;
   font-weight: 600 !important;
+  line-height: calc(var(--pc-table-size) + 2px) !important;
+  vertical-align: bottom !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] th:not([align], [style*="text-align"]) {
   text-align: start !important;
 }
 
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(th, td)[align="right"] {
+  text-align: right !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(th, td)[align="center"] {
+  text-align: center !important;
+}
+
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] tbody tr:last-child > td {
   border-bottom: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] li:has(> input[type="checkbox"], > p > input[type="checkbox"]) {
+  padding: 0 !important;
+  line-height: var(--pc-text-line) !important;
+  list-style: none !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] :is(ul, ol):has(> li > input[type="checkbox"], > li > p > input[type="checkbox"]) {
+  padding-inline-start: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] li input[type="checkbox"] {
+  appearance: none !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 2px 0 0 !important;
+  border: 1px solid var(--pc-line-strong) !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  vertical-align: -3px !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] li input[type="checkbox"]:checked {
+  border-color: var(--pc-send-bg) !important;
+  background: var(--pc-send-bg) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] li input[type="checkbox"]:checked::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 1px 4px 3px !important;
+  border: solid var(--pc-send-text) !important;
+  border-width: 0 2px 2px 0 !important;
+  transform: rotate(45deg) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="composer"] {
@@ -672,6 +725,15 @@ html[data-plainchat="on"] user-query-content .query-text.collapsed {
   animation: none !important;
 }
 
+html[data-plainchat="on"] user-query-content .query-text.collapsed::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  width: 1px !important;
+  height: 520px !important;
+  pointer-events: none !important;
+}
+
 html[data-plainchat="on"] user-query-content .query-text:not(.collapsed) {
   max-height: none !important;
 }
@@ -842,6 +904,10 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .m
   margin-block: var(--pc-section-gap) var(--pc-section-inner) !important;
 }
 
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown h1 {
+  margin-block-end: calc(var(--pc-section-inner) * 2) !important;
+}
+
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(h1, h2, h3, h4, h5, h6):first-child {
   margin-block-start: 0 !important;
 }
@@ -881,7 +947,17 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .m
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown ol:not([role]) > :is(li, li > p) {
-  line-height: var(--pc-text-line) !important;
+  line-height: calc(var(--pc-item-line) - 0.4px) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(ul, ol):has(> li > input[type="checkbox"], > li > p > input[type="checkbox"]) {
+  padding-inline-start: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown :is(ul, ol):not([role]) > li:has(> input[type="checkbox"], > p > input[type="checkbox"]) {
+  padding-inline-start: 0 !important;
+  line-height: calc(var(--pc-item-line) - 0.4px) !important;
+  list-style: none !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown blockquote {
@@ -898,7 +974,11 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .m
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block {
   position: relative !important;
   display: block !important;
-  margin-block: 0 var(--pc-block-gap) !important;
+  margin-block: 0 calc(var(--pc-block-gap) + 6px) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown response-element:has(> table-block) + :is(h1, h2, h3, h4, h5, h6) {
+  margin-block-start: calc(var(--pc-section-gap) + 14px) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(.table-block, .table-content-wrapper, .table-content) {
@@ -910,11 +990,17 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(.t
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block table {
-  width: 100% !important;
+  width: max-content !important;
   min-width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
   border-radius: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(th, td) {
+  box-sizing: border-box !important;
+  min-width: var(--pc-column-min) !important;
+  max-width: calc(var(--pc-column-min) * 2) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(th, td)::after {
@@ -925,9 +1011,8 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(th
   padding-inline-end: 0 !important;
 }
 
-html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(thead, tr.header-row) :is(th, td) {
-  border-bottom-color: var(--pc-line-strong) !important;
-  font-weight: 600 !important;
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block :is(th, td):not([align], [style*="text-align"]) {
+  text-align: start !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] table-block .table-footer {
@@ -1434,53 +1519,77 @@ html[data-plainchat="on"] user-query-content user-query-file-preview .file-previ
 }
 
 html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-container {
-  position: relative !important;
   box-sizing: border-box !important;
-  width: 240px !important;
-  height: 56px !important;
+  width: 320px !important;
+  max-width: 100% !important;
+  height: 66px !important;
   border-radius: var(--pc-card-radius) !important;
 }
 
 html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file {
   box-sizing: border-box !important;
+  position: relative !important;
   display: grid !important;
-  grid-template: "icon name" auto "icon kind" auto / auto minmax(0, 1fr) !important;
+  grid-template: "name" 24px "kind" 20px / minmax(0, 1fr) !important;
   align-content: center !important;
-  align-items: center !important;
   gap: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  padding: 0 14px !important;
+  padding: 0 14px 0 57px !important;
   border: 1px solid var(--pc-card-line) !important;
   border-radius: inherit !important;
   background: var(--pc-card-bg) !important;
   text-align: start !important;
 }
 
-html[data-plainchat="on"] user-query-content user-query-file-preview .luminous-file-icon {
-  grid-area: icon !important;
-  margin-inline-end: 10px !important;
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file:not(:has(img))::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 auto 0 17px !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin-block: auto !important;
+  border-radius: 0 !important;
+  background: var(--pc-muted) !important;
+  mask: var(--pc-doc-icon) center / contain no-repeat !important;
 }
 
-html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file .filename-label {
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file[aria-label*=".pdf" i]:not(:has(img))::after {
+  background: var(--pc-pdf) !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file img {
+  position: absolute !important;
+  inset: 0 auto 0 17px !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin-block: auto !important;
+  object-fit: contain !important;
+}
+
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file :is(.filename-label, .new-file-name) {
   display: block !important;
   grid-area: name !important;
   overflow: hidden !important;
+  margin: 0 !important;
   color: var(--pc-text) !important;
-  font-size: var(--pc-ui-size) !important;
+  font-size: 16px !important;
   font-variation-settings: normal !important;
-  font-weight: 600 !important;
-  line-height: var(--pc-ui-line) !important;
+  font-weight: 400 !important;
+  line-height: 24px !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
 }
 
-html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file .extension-label {
+html[data-plainchat="on"] user-query-content user-query-file-preview .new-file-preview-file :is(.extension-label, .new-file-type) {
   position: static !important;
   grid-area: kind !important;
-  color: var(--pc-muted) !important;
-  font-size: var(--pc-legal-size) !important;
-  line-height: var(--pc-legal-line) !important;
+  margin: 0 !important;
+  color: var(--pc-icon) !important;
+  font-size: 14px !important;
+  font-variation-settings: normal !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
 }
 
 html[data-plainchat="on"] .conversation-container thinking-dots-animation,
@@ -1498,7 +1607,7 @@ html[data-plainchat="on"] :is(pending-request, pending-response) .response-conta
 }
 
 html[data-plainchat="on"] .conversation-container thinking-overlay.enable-luminous-fast-follows:has(> .thinking-container):not(:has(> .leading-status-icon)) {
-  gap: 12px !important;
+  gap: 10px !important;
 }
 
 html[data-plainchat="on"] .conversation-container thinking-dots-animation::before,
@@ -1517,7 +1626,20 @@ html[data-plainchat="on"] :is(pending-request, pending-response) .response-conta
 }
 
 html[data-plainchat="on"] .conversation-container thinking-overlay.enable-luminous-fast-follows:has(> .thinking-container):not(:has(> .leading-status-icon))::before {
-  margin-block-start: 7px !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin: 6px 0 0 !important;
+  border-radius: 0 !important;
+  background: var(--pc-muted) !important;
+  mask: var(--pc-book-icon) center / contain no-repeat !important;
+  animation: none !important;
+}
+
+html[data-plainchat="on"] .conversation-container thinking-overlay .leading-status-icon {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--pc-muted) !important;
+  font-size: 14px !important;
 }
 
 html[data-plainchat="on"] .conversation-container thinking-overlay .thinking-container {
@@ -1614,11 +1736,11 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .m
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-block + p {
-  margin-block-start: 10px !important;
+  margin-block-start: calc(var(--pc-block-gap) * 0.625) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown p:has(+ .math-block) {
-  margin-block-end: 3px !important;
+  margin-block-end: calc(var(--pc-block-gap) * 0.1875) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-block .katex-display {
@@ -1629,7 +1751,7 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .m
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-block .katex {
   color: inherit !important;
-  font-size: 19.36px !important;
+  font-size: calc(var(--pc-text-size) * 1.21) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown .math-inline .katex {
@@ -1639,31 +1761,184 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .m
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip .source-inline-chip-container {
-  margin: 0 0 0 4px !important;
-  vertical-align: baseline !important;
+  margin: -6px 0 -6px 8px !important;
+  vertical-align: middle !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button {
-  height: auto !important;
-  margin-block: -4px !important;
-  padding: 1px 8px !important;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  height: 25px !important;
+  margin: 0 !important;
+  padding: 0 8px 0 10px !important;
   border: 0 !important;
   border-radius: var(--pc-pill-radius) !important;
   background: var(--pc-pill-bg) !important;
-  color: var(--pc-muted) !important;
+  color: var(--pc-icon) !important;
 }
 
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button:hover {
   background: var(--pc-hover) !important;
 }
 
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button:not(:has(img, mat-icon, icon-stack, .source-icon))::before {
+  content: "" !important;
+  flex: none !important;
+  width: 14px !important;
+  height: 14px !important;
+  background: currentcolor !important;
+  mask: var(--pc-doc-icon) center / contain no-repeat !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button[aria-label*=".pdf" i]::before {
+  background: var(--pc-pdf) !important;
+}
+
 html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip button.button :is(.source-label-container, .source-title, .source-count, .button-label) {
   color: inherit !important;
-  font-size: var(--pc-legal-size) !important;
+  font-size: 11px !important;
   font-variation-settings: normal !important;
   font-weight: 400 !important;
   letter-spacing: normal !important;
-  line-height: 18px !important;
+  line-height: 16px !important;
+}
+
+html[data-plainchat="on"] uploader-file-preview gem-attachment.gem-attachment-tile:has(button[aria-label$=".pdf" i]) :is(.gem-attachment-text, .gem-attachment-extension-label, mat-spinner)::before {
+  color: var(--pc-pdf) !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button) {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  border: 0 !important;
+  border-radius: var(--pc-pill-radius) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--pc-link) !important;
+  text-decoration: none !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button) :not(svg, svg *) {
+  color: inherit !important;
+  background-color: transparent !important;
+  font-size: var(--pc-ui-size) !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  line-height: var(--pc-ui-line) !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button):hover {
+  background: var(--pc-hover) !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button) :is(span, div):has(> span[aria-hidden="true"][style*="FILL"]) {
+  --x-width: 18px !important;
+  --x-height: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button) :is(span[aria-hidden="true"][style*="FILL"], mat-icon, gem-icon) {
+  flex: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  font-size: 0 !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button) :is(span[aria-hidden="true"][style*="FILL"], mat-icon) {
+  background-color: currentcolor !important;
+  clip-path: path("M9 0C9.7 5.4 12.6 8.3 18 9 12.6 9.7 9.7 12.6 9 18 8.3 12.6 5.4 9.7 0 9 5.4 8.3 8.3 5.4 9 0z") !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button) img {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+html[data-plainchat="on"] top-bar-actions :is(a[data-test-id="bard-g1-dynamic-upsell-menu-button"], [data-test-id="bard-g1-dynamic-upsell-menu-button"] button, [data-test-id="bard-upsell-menu-button"] button, m10n-button button) :is(.dynamic-upsell-label, .upsell-label) {
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"] top-bar-actions .right-section > * :is(gem-button, gem-icon-button).gem-button-type-tonal:not(.signed-out-buttons *),
+html[data-plainchat="on"] top-bar-actions .right-section > * :is(gem-button, gem-icon-button).gem-button-type-tonal:not(.signed-out-buttons *) button {
+  box-sizing: border-box !important;
+  height: 36px !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: var(--pc-pill-radius) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--pc-text) !important;
+  font-weight: 400 !important;
+}
+
+html[data-plainchat="on"] top-bar-actions .right-section > * :is(gem-button, gem-icon-button).gem-button-type-tonal:not(.signed-out-buttons *) .gem-button-content {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+html[data-plainchat="on"] top-bar-actions .right-section > * gem-button.gem-button-type-tonal:not(.signed-out-buttons *) button {
+  padding-inline: 10px !important;
+}
+
+html[data-plainchat="on"] top-bar-actions .right-section > * :is(gem-button, gem-icon-button).gem-button-type-tonal:not(.signed-out-buttons *) button:hover {
+  background: var(--pc-hover) !important;
+}
+
+html[data-plainchat="on"][data-pc-math="lines"] [data-pc-region="assistantMessage"] message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)::after {
+  content: "\2060" !important;
+}
+
+html[data-plainchat="on"][data-pc-math="lines"] [data-pc-region="assistantMessage"] message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) {
+  white-space: nowrap !important;
+}
+
+html[data-plainchat="on"][data-pc-math="lines"] [data-pc-region="assistantMessage"] message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) > .katex {
+  box-sizing: border-box !important;
+  display: inline-block !important;
+  width: calc(100% - 0.6em) !important;
+  max-width: 100% !important;
+  margin-block: var(--pc-math-gap) !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  vertical-align: calc(var(--pc-text-size) * -0.55) !important;
+}
+
+html[data-plainchat="on"][data-pc-math="lines"] [data-pc-region="assistantMessage"] message-content .markdown :is(p, li) .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) .katex-html {
+  display: block !important;
+  overflow: auto hidden !important;
+  max-width: 100% !important;
+  padding-block: 3px !important;
+  white-space: nowrap !important;
+  scrollbar-width: thin !important;
+}
+
+html[data-plainchat="on"][data-pc-math="lines"] [data-pc-region="assistantMessage"] message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *) > .katex {
+  margin-block: calc(var(--pc-math-gap) / 4) !important;
+  text-align: start !important;
+}
+
+html[data-plainchat="on"][data-pc-math="lines"] [data-pc-region="assistantMessage"] message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *):not(:first-child)::before {
+  content: "\A" !important;
+  white-space: pre !important;
+}
+
+html[data-plainchat="on"][data-pc-math="lines"] [data-pc-region="assistantMessage"] message-content .markdown li .math-inline:is(:has(.katex-html .mrel), :has(.katex-html .mfrac):has(.katex-html .mbin)):not(table *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *):not(:first-child) > .katex {
+  width: auto !important;
 }
 
 @property --pc-attach {
@@ -1716,4 +1991,12 @@ html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip
   html[data-plainchat="on"] :is(pending-request, pending-response) .response-container-header bard-avatar::before {
     animation: none !important;
   }
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] message-content .markdown > response-element:last-child > :is(table-block, code-block) {
+  margin-block-end: 0 !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="assistantMessage"] source-inline-chip .source-inline-chip-container.source-inline-chip-container {
+  margin-inline-start: 4px !important;
 }

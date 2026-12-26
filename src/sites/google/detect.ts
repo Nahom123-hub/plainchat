@@ -1,4 +1,4 @@
-import { createLooker, type Look, type Looker } from '../../core/look';
+import { createLooker, type Look, type Looker, type Paint } from '../../core/look';
 import { REGION_ATTR } from '../../core/tagger';
 import type { Detection, Region } from '../../core/types';
 import { findAnswers, readAnswer } from './answer';
@@ -60,7 +60,54 @@ function chain(el: Element): Element[] {
   return out;
 }
 
-function findComposer({ doc, look, found }: Scene): Element | null {
+const rounded = (paint: Paint | null): boolean =>
+  paint !== null && paint.radius >= 12 && (paint.alpha >= 0.5 || paint.edge);
+
+function findLayer(look: Looker, box: Element, inside: Element, rect: DOMRect): Element | null {
+  const stack = [...box.children];
+  for (let visits = 0; stack.length > 0 && visits < 60; visits++) {
+    const el = stack.shift();
+    if (!el || el === inside || el instanceof SVGElement || el.matches(CONTROLS)) continue;
+    const own = look(el);
+    if (own && (rounded(own) || rounded(own.before) || rounded(own.after)) && sameBox(el.getBoundingClientRect(), rect, 6)) return el;
+    stack.push(...el.children);
+  }
+  return null;
+}
+
+function strip({ look, found }: Scene, el: Element): void {
+  const own = look(el);
+  if (!own) return;
+  if (neutral(own) || own.edge || own.fade) found.part('bare', el);
+  if (own.before) found.part('bare-before', el);
+  if (own.after) found.part('bare-after', el);
+}
+
+function dressComposer(scene: Scene, input: Element, box: Element, layer: Element | null): void {
+  const { look, found } = scene;
+  const rect = box.getBoundingClientRect();
+  const own = look(box);
+  found.region('composerInput', input);
+  found.region('composer', box);
+  if (own && !own.edge) found.part('flush', box);
+  if (own && !own.borderBox) found.part('content-box', box);
+  if (own?.before) found.part('bare-before', box);
+  if (own?.after) found.part('bare-after', box);
+  if (layer) strip(scene, layer);
+  for (const shell of chain(box).slice(0, 3)) {
+    if (rounded(look(shell)) && sameBox(shell.getBoundingClientRect(), rect, 6)) strip(scene, shell);
+  }
+  for (const el of [input, ...chain(input)]) {
+    if (el === box) break;
+    for (const piece of [el, ...(el.parentElement?.children ?? [])]) {
+      if (piece === input || piece === layer || piece.matches(CONTROLS) || piece instanceof SVGElement) continue;
+      if (piece.getBoundingClientRect().width >= rect.width * 0.6) strip(scene, piece);
+    }
+  }
+}
+
+function findComposer(scene: Scene): Element | null {
+  const { doc, look } = scene;
   const inputs = [...doc.querySelectorAll(INPUTS)]
     .filter((el) => !el.closest(OVERLAYS) && !el.parentElement?.closest(INPUTS))
     .map((el) => ({ el, box: el.getBoundingClientRect() }))
@@ -69,41 +116,21 @@ function findComposer({ doc, look, found }: Scene): Element | null {
 
   for (const { el: input, box: inputBox } of inputs) {
     let inside: Element = input;
-    for (const box of [input, ...chain(input)].slice(0, 14)) {
+    let sheet: Element | null = null;
+    for (const box of chain(input)) {
       const rect = box.getBoundingClientRect();
       if (rect.height > 480) break;
-      const wide = rect.width >= 280 && rect.width >= inputBox.width && rect.height >= 40;
-      if (wide && box !== input) {
+      if (rect.width >= 280 && rect.width >= inputBox.width && rect.height >= 40) {
         const own = look(box);
         const isMarked = own === null && box.getAttribute(REGION_ATTR) === 'composer';
-        const isPainted = own !== null && own.radius >= 12 && (filled(own) || own.edge);
-        const layer = isPainted || isMarked ? undefined : [...box.children].find((child) => {
-          if (child === inside || !sameBox(child.getBoundingClientRect(), rect, 4)) return false;
-          const skin = look(child);
-          return skin !== null && skin.radius >= 12 && (filled(skin) || skin.edge);
-        });
-        const hasPseudo = own !== null && [own.before, own.after].some((p) => p !== null && p.alpha >= 0.5) && own.radius >= 12;
-        if (isMarked || isPainted || layer || hasPseudo) {
-          found.region('composerInput', input);
-          found.region('composer', box);
-          if (layer) found.part('bare', layer);
-          if (own?.before) found.part('bare-before', box);
-          if (own?.after) found.part('bare-after', box);
-          for (const shell of chain(box).slice(0, 3)) {
-            const skin = look(shell);
-            if (skin && skin.radius >= 12 && (filled(skin) || skin.edge) && sameBox(shell.getBoundingClientRect(), rect, 6)) {
-              found.part('bare', shell);
-            }
-          }
-          for (const layerIn of [input, ...chain(input)]) {
-            if (layerIn === box) break;
-            for (const piece of [layerIn, ...(layerIn.parentElement?.children ?? [])]) {
-              if (piece === input || piece.matches(CONTROLS)) continue;
-              if (neutral(look(piece)) && piece.getBoundingClientRect().width >= rect.width * 0.6) found.part('bare', piece);
-            }
-          }
+        const isPainted = own !== null && (rounded(own) || rounded(own.before) || rounded(own.after));
+        const layer = isPainted || isMarked ? null : findLayer(look, box, inside, rect);
+        const isClip = own !== null && own.radius >= 12 && sheet !== null && sameBox(sheet.getBoundingClientRect(), rect, 6);
+        if (isMarked || isPainted || layer || isClip) {
+          dressComposer(scene, input, box, layer);
           return box;
         }
+        if (neutral(own)) sheet = box;
       }
       inside = box;
     }
@@ -114,7 +141,34 @@ function findComposer({ doc, look, found }: Scene): Element | null {
   return chain(lowest.el).filter((el) => {
     const box = el.getBoundingClientRect();
     return box.height >= 40 && box.height <= 240 && box.width >= 280 && box.width <= 1000;
-  }).at(-1) ?? null;
+  })[0] ?? null;
+}
+
+function paintDock({ look, found }: Scene, composer: Element): void {
+  const near = composer.getBoundingClientRect();
+  const dock = chain(composer).filter((el) => {
+    const box = el.getBoundingClientRect();
+    return box.height > 0 && box.height <= 480 && box.width <= near.width + 400;
+  }).at(-1);
+  if (!dock) return;
+  const stack: Element[] = [...dock.children];
+  for (let visits = 0; stack.length > 0 && visits < 160; visits++) {
+    const el = stack.pop();
+    if (!el || el === composer || el instanceof SVGElement || el.matches(CONTROLS) || el.matches(OVERLAYS)) continue;
+    if (found.parts['bare']?.has(el)) continue;
+    const own = look(el);
+    const isWide = el.getBoundingClientRect().width >= near.width * 0.6;
+    if (own && isWide) {
+      if (own.fade) found.part('fade', el);
+      else if (neutral(own) && own.radius < 8) found.region('page', el);
+      for (const slot of ['before', 'after'] as const) {
+        const paint = own[slot];
+        if (paint?.fade) found.part(`fade-${slot}`, el);
+        else if (paint && paint.alpha >= 0.5 && paint.chroma <= NEUTRAL && paint.radius < 8) found.part(`plain-${slot}`, el);
+      }
+    }
+    stack.push(...el.children);
+  }
 }
 
 function findRail({ doc, look, found }: Scene, height: number): Element | null {
@@ -142,7 +196,7 @@ function paintBehind({ doc, look, found }: Scene, anchor: Element, composer: Ele
   const layers = (el: Element, slot: 'before' | 'after'): void => {
     const paint = look(el)?.[slot];
     if (paint?.fade) found.part(`fade-${slot}`, el);
-    else if (paint && paint.chroma <= NEUTRAL) found.part(`plain-${slot}`, el);
+    else if (paint && paint.alpha >= 0.5 && paint.chroma <= NEUTRAL) found.part(`plain-${slot}`, el);
   };
   for (const el of chain(anchor)) {
     if (found.parts['bare']?.has(el) || found.is('sidebar', el)) continue;
@@ -168,7 +222,7 @@ function paintBehind({ doc, look, found }: Scene, anchor: Element, composer: Ele
       layers(child, 'after');
     }
   }
-  if (anchor !== composer) return;
+  if (!composer) return;
   for (const child of doc.body.children) {
     if (child.childElementCount > 0 || found.is('page', child)) continue;
     const box = child.getBoundingClientRect();
@@ -201,7 +255,7 @@ function findTabs({ doc, found }: Scene): Element | null {
   return bar;
 }
 
-function findBubbles({ doc, look, found }: Scene, column: Span, skip: ReadonlySet<Element>): Element[] {
+function findBubbles({ doc, look }: Scene, column: Span, skip: ReadonlySet<Element>, panels: Element[]): Element[] {
   const bubbles: Element[] = [];
   const stack: Element[] = [doc.body];
   const width = column.right - column.left;
@@ -213,7 +267,7 @@ function findBubbles({ doc, look, found }: Scene, column: Span, skip: ReadonlySe
     if (box.width > 0 && box.height > 0 && (box.left >= column.right || box.right <= column.left)) {
       if (box.left >= column.right && box.width >= 120 && box.height >= 40) {
         const skin = look(el);
-        if (neutral(skin) && (skin?.radius ?? 0) >= 8) found.part('card', el);
+        if (skin && skin.radius >= 8 && (neutral(skin) || skin.edge)) panels.push(el);
         else stack.push(...el.children);
       }
       continue;
@@ -234,6 +288,42 @@ function findBubbles({ doc, look, found }: Scene, column: Span, skip: ReadonlySe
     }
   }
   return bubbles;
+}
+
+function isAttachment(el: Element): boolean {
+  const box = el.getBoundingClientRect();
+  if (box.height > 110 || box.width > 340) return false;
+  return [...el.querySelectorAll('svg, img')].some((icon) => {
+    if (icon.closest(CONTROLS) !== el.closest(CONTROLS)) return false;
+    const mark = icon.getBoundingClientRect();
+    return mark.width >= 8 && mark.right <= box.left + box.width / 2;
+  });
+}
+
+function markAttachment({ look, found }: Scene, file: Element): void {
+  found.part('file', file);
+  for (const el of [...file.querySelectorAll('*')].slice(0, 40)) {
+    if (!(el instanceof SVGElement) && neutral(look(el))) found.part('bare', el);
+  }
+}
+
+function markPanel({ look, found }: Scene, panel: Element): void {
+  const rect = panel.getBoundingClientRect();
+  found.part('card', panel);
+  if (panel.parentElement && sameBox(panel.parentElement.getBoundingClientRect(), rect, 4) && look(panel.parentElement)?.edge) {
+    found.part('line', panel.parentElement);
+  }
+  for (const el of [...panel.querySelectorAll('*')].slice(0, 500)) {
+    if (el instanceof SVGElement || el.matches(CONTROLS + ', img')) continue;
+    const own = look(el);
+    if (!own) continue;
+    const box = el.getBoundingClientRect();
+    if (own.fade) found.part('fade-card', el);
+    else if (neutral(own)) found.part(box.width >= rect.width * 0.8 ? 'bare' : 'thumb', el);
+    else if (own.lined) found.part('line', el);
+    if (own.before?.fade) found.part('fade-card-before', el);
+    if (own.after?.fade) found.part('fade-card-after', el);
+  }
 }
 
 function markBubble({ look, found }: Scene, bubble: Element): void {
@@ -261,16 +351,17 @@ function skinOf({ look }: Scene, control: Element): { el: Element; look: Look } 
   return null;
 }
 
-function markControls(scene: Scene, composer: Element, rail: Element | null, tabs: Element | null, answers: readonly Element[]): void {
+function markControls(scene: Scene, composer: Element, rail: Element | null, tabs: Element | null, answers: readonly Element[], panels: readonly Element[]): void {
   const { doc, look, found } = scene;
   const dock = composer.getBoundingClientRect();
   const isHome = answers.length === 0 && (found.regions.userMessage?.size ?? 0) === 0;
   const { innerWidth: width } = doc.defaultView ?? window;
+  const own = [...(found.regions.userMessage ?? []), ...(found.parts['file'] ?? [])];
 
   for (const control of doc.querySelectorAll(CONTROLS)) {
     if (tabs?.contains(control) || control.closest(OVERLAYS)) continue;
     if (control.hasAttribute(REGION_ATTR) && look(control) === null) continue;
-    if (control.closest(`[${REGION_ATTR}="userMessage"]`)) continue;
+    if (own.some((el) => el.contains(control))) continue;
     const box = control.getBoundingClientRect();
     if (box.width < 12 || box.height < 12) continue;
 
@@ -278,7 +369,8 @@ function markControls(scene: Scene, composer: Element, rail: Element | null, tab
     const target = skin?.el ?? control;
     const inComposer = composer.contains(control);
     const inRail = rail?.contains(control) ?? false;
-    const inAnswer = answers.some((answer) => answer.contains(control));
+    const inPanel = panels.some((panel) => panel.contains(control));
+    const inAnswer = !inPanel && answers.some((answer) => answer.contains(control));
     const hasIcon = control.querySelector('svg') !== null;
     const hasPicture = control.querySelector('img, picture') !== null;
     const isRound = box.width <= 60 && box.height <= 60 && box.height >= 24 && near(box.width, box.height, 16);
@@ -309,7 +401,11 @@ function markControls(scene: Scene, composer: Element, rail: Element | null, tab
       else if (inAnswer || isNear || isTop) found.region('iconButton', target);
       continue;
     }
-    if (isPill && (isNear || inAnswer) && skin && skin.look.chroma < VIVID) {
+    if (isPill && inAnswer && skin && skin.look.chroma < VIVID) {
+      found.part('chip', target);
+      continue;
+    }
+    if (isPill && (isNear || inPanel) && skin && skin.look.chroma < VIVID) {
       found.region('button', target);
       if (skin.look.padInline < 6) found.part('tight', target);
       continue;
@@ -372,14 +468,19 @@ export function detectGoogle(doc: Document): Detection | null {
   const rail = findRail(scene, height);
   const tabs = view === 'google-answer' ? findTabs(scene) : null;
   const answers: Element[] = [];
+  const panels: Element[] = [];
 
   if (view === 'google-answer') {
     const skip = new Set([composer, rail, tabs].filter((el) => el !== null));
-    const turns = findAnswers(scene, findBubbles(scene, column, skip), composer, column, skip);
-    for (const bubble of turns.bubbles) markBubble(scene, bubble);
+    const filledBoxes = findBubbles(scene, column, skip, panels);
+    const files = filledBoxes.filter(isAttachment);
+    for (const file of files) markAttachment(scene, file);
+    for (const panel of panels) markPanel(scene, panel);
+    const messages = filledBoxes.filter((el) => !files.includes(el));
+    const turns = findAnswers(scene, messages.length > 0 ? messages : files, composer, column, skip, panels);
+    for (const bubble of turns.bubbles) if (!files.includes(bubble)) markBubble(scene, bubble);
     for (const answer of turns.answers) {
-      found.region('assistantMessage', answer);
-      readAnswer(scene, answer, column);
+      readAnswer(scene, answer, column, panels, turns.leads.has(answer));
       answers.push(answer);
     }
   }
@@ -389,8 +490,9 @@ export function detectGoogle(doc: Document): Detection | null {
   if (tabs) paintBehind(scene, tabs, null);
   if (rail) paintBehind(scene, rail, null);
   if (composer) {
-    paintBehind(scene, composer, composer);
-    markControls(scene, composer, rail, tabs, answers);
+    paintBehind(scene, found.is('composer', composer) ? composer : (composer.firstElementChild ?? composer), composer);
+    paintDock(scene, composer);
+    markControls(scene, composer, rail, tabs, answers, panels);
     if (!first) findGreeting(scene, composer);
   }
   return { view, regions: found.regions, parts: found.parts };

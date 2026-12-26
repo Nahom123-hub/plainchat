@@ -34,11 +34,12 @@ Firefox removes temporary add-ons when it closes. A permanent install needs a co
 - **Restyle this page** changes the open tab. Click again to restore it.
 - **Auto mode** restyles supported pages whenever they load.
 - **Copy answer style** copies text for your custom instructions.
+- **Settings** opens a page for spacing, math, prompts, and saving or loading your settings.
 - **Save page layout** downloads the page's structure with its text masked. Look through the file before sharing it.
 
 ## Privacy
 
-Plainchat runs only on claude.ai, gemini.google.com and www.google.com. It stores one setting, makes no network requests and does not read cookies. Page structure is read only to style it, or when you click **Save page layout**, and that file stays on your computer.
+Plainchat runs only on claude.ai, gemini.google.com and www.google.com. It stores only your settings and prompts, makes no network requests and does not read cookies. Page structure is read only to style it, or when you click **Save page layout**, and that file stays on your computer.
 
 ## Add a site
 

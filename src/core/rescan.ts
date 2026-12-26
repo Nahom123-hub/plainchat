@@ -1,3 +1,4 @@
+import { pageStyle } from './theme';
 import type { Tagger } from './tagger';
 import type { SiteAdapter } from './types';
 
@@ -49,7 +50,14 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     else timer = view.setTimeout(queue, wait);
   }
 
-  const observer = new MutationObserver(request);
+  let rootStyle = pageStyle(root);
+  const observer = new MutationObserver((records) => {
+    const nextStyle = pageStyle(root);
+    const isOurs = nextStyle === rootStyle;
+    rootStyle = nextStyle;
+    if (records.every((r) => isOurs && r.target === root && r.attributeName === 'style')) return;
+    request();
+  });
   observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCHED });
   view.addEventListener('resize', request);
   view.addEventListener('load', request);
