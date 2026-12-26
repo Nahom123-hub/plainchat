@@ -23,28 +23,48 @@ function start(adapter: SiteAdapter, doc: Document): () => void {
   });
   const tagger = createTagger(doc, adapter.regions);
 
-  const added = new Set<Element>();
   const removed = new Set<Element>();
+  let isThemeStale = false;
   let frame = 0;
 
-  function flush(): void {
+  function settle(): void {
     frame = 0;
     tagger.release(removed);
-    tagger.tagAdded(added);
-    if ([...added].some((el) => AFFECTS_THEME.has(el.tagName))) theme.refresh();
-    added.clear();
     removed.clear();
+    if (isThemeStale) theme.refresh();
+    isThemeStale = false;
   }
+
   const observer = new MutationObserver((records) => {
-    for (const record of records) {
-      for (const node of record.addedNodes) if (node instanceof Element) added.add(node);
-      for (const node of record.removedNodes) if (node instanceof Element) removed.add(node);
+    const added = new Set<Element>();
+    const changed = new Set<Element>();
+    const seen = new Map<Element, Set<string>>();
+    for (const { type, target, attributeName, oldValue, addedNodes, removedNodes } of records) {
+      if (type === 'attributes') {
+        if (!(target instanceof Element) || attributeName === null) continue;
+        const checked = seen.get(target) ?? new Set<string>();
+        if (checked.has(attributeName)) continue;
+        seen.set(target, checked.add(attributeName));
+        if (tagger.dependsOn(attributeName, oldValue, target.getAttribute(attributeName))) changed.add(target);
+        continue;
+      }
+      for (const node of addedNodes) if (node instanceof Element) added.add(node);
+      for (const node of removedNodes) if (node instanceof Element) removed.add(node);
     }
-    if (frame === 0 && (added.size > 0 || removed.size > 0)) {
-      frame = view.requestAnimationFrame(flush);
-    }
+    if (added.size > 0) tagger.tagAdded(added);
+    if (changed.size > 0) tagger.tagChanged(changed);
+    isThemeStale ||= [...added].some((el) => AFFECTS_THEME.has(el.tagName));
+    if (frame === 0 && (removed.size > 0 || isThemeStale)) frame = view.requestAnimationFrame(settle);
   });
-  observer.observe(root, { childList: true, subtree: true });
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    ...(tagger.attributes.length > 0 && {
+      attributes: true,
+      attributeOldValue: true,
+      attributeFilter: [...tagger.attributes],
+    }),
+  });
   tagger.tagTree(root);
   const rescanner = createRescanner(adapter, doc, tagger);
   rescanner?.run();
@@ -52,7 +72,6 @@ function start(adapter: SiteAdapter, doc: Document): () => void {
   return () => {
     observer.disconnect();
     view.cancelAnimationFrame(frame);
-    added.clear();
     removed.clear();
     rescanner?.stop();
     theme.stop();

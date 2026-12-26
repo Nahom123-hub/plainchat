@@ -1,5 +1,6 @@
 import type { Look } from '../../core/look';
 import type { Findings, Scene } from './detect';
+import { FORMULA, readFormulas } from './formula';
 
 const CONTENT = 'p, ul, ol, table, pre, blockquote, h1, h2, h3, h4, h5, h6, [role="heading"]';
 const HEADING = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
@@ -198,6 +199,11 @@ function rankHeadings(pieces: readonly Element[], marks: Mark[]): void {
 
 function readPiece(scene: Scene, piece: Element, column: Span, marks: Mark[]): void {
   const { look } = scene;
+  const formulas = new Set<Element>();
+  for (const [name, el] of readFormulas(scene, piece)) {
+    marks.push(['part', name, el]);
+    if (name === 'formula') formulas.add(el);
+  }
   const stack: Element[] = [piece];
   for (let visits = 0; stack.length > 0 && visits < MAX_ANSWER_VISITS; visits++) {
     const el = stack.pop();
@@ -207,7 +213,7 @@ function readPiece(scene: Scene, piece: Element, column: Span, marks: Mark[]): v
       continue;
     }
     if (el.localName === 'table') readTable(scene, el, piece, marks);
-    if (el.matches(CLOSED)) continue;
+    if (el.matches(CLOSED) || el.matches(FORMULA) || formulas.has(el)) continue;
     if (isParagraph(scene, el, column)) {
       marks.push(['part', 'para', el]);
       continue;

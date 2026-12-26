@@ -3,6 +3,7 @@ import { boxOf, chain, CONTROLS, isTextLeaf, near, sameBox, type Scene } from '.
 
 const kinds = new WeakMap<Element, 'row' | 'section'>();
 const logos = new WeakSet<Element>();
+const slim = new WeakSet<Element>();
 const PICTURES = 'svg, img, picture, canvas, video, iframe, pre, code, input, textarea';
 
 export function findSide({ doc, width, height }: Scene): Element | null {
@@ -63,7 +64,9 @@ export function markSide(scene: Scene, side: Element): void {
     if (el !== side && (isNeutral(look) || look?.fade) && (look?.radius ?? 0) < 6) found.part('side-layer', el);
     if (look?.before?.fade) found.part('side-before', el);
     if (look?.after?.fade) found.part('side-after', el);
+    if (parseFloat(style.borderTopWidth) > 0 && boxOf(el).top > outer.bottom - 90) found.part('side-foot', el);
   }
+  markSlim(scene, side);
   if (!hasLine) found.part('side-edge', side);
 
   const rows: Element[] = [];
@@ -110,6 +113,10 @@ export function markSide(scene: Scene, side: Element): void {
     }
   }
   for (const row of rows) {
+    for (const list of chain(row).slice(0, 2)) {
+      const look = lookAt(list);
+      if (look && look.rowGap > 0 && look.rowGap <= 6 && /flex|grid/.test(look.display) && list.childElementCount > 1 && boxOf(list).height > 40) found.part('rows', list);
+    }
     if (marked.includes(row)) continue;
     const box = boxOf(row);
     const parent = row.parentElement;
@@ -139,6 +146,21 @@ export function markSide(scene: Scene, side: Element): void {
       found.part('side-label', el);
     }
   }
+}
+
+function markSlim({ doc, found }: Scene, side: Element): void {
+  const view = doc.defaultView ?? window;
+  const { width } = boxOf(side);
+  if (!(width > 262 && width <= 312) && !(slim.has(side) && near(width, 260, 1))) return;
+  const same = [side, ...chain(side).filter((el) => near(boxOf(el).width, width, 2))];
+  const branch = same.at(-1);
+  const parent = branch?.parentElement;
+  if (!branch || !parent || /absolute|fixed/.test(view.getComputedStyle(branch).position)) return;
+  if (!view.getComputedStyle(parent).display.includes('flex') || parseFloat(view.getComputedStyle(parent).paddingLeft) > 0) return;
+  const next = [...parent.children].some((el) => el !== branch && boxOf(el).width > 300 && near(boxOf(el).left, boxOf(branch).right, 2) && !/absolute|fixed/.test(view.getComputedStyle(el).position));
+  if (!next) return;
+  slim.add(side);
+  for (const el of [...same, ...layersOf(side)]) if (near(boxOf(el).width, width, 2)) found.part('slim', el);
 }
 
 function markLayer({ found }: Scene, el: Element, isRoot: boolean): void {

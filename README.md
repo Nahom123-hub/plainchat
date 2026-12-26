@@ -48,3 +48,7 @@ Copy a folder in `src/sites`, list it in `src/sites/index.ts`, and add its addre
 ## Icons
 
 Replacement icons are from Lucide, under the ISC licence. See `public/licenses/lucide.txt`.
+
+## Math fonts
+
+KaTeX fonts are used under the MIT licence, and Latin Modern Math under the GUST Font License. See `public/licenses`.

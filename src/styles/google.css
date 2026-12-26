@@ -1,3 +1,43 @@
+@font-face {
+  font-family: "Plainchat Math";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src:
+    url("chrome-extension://__MSG_@@extension_id__/fonts/PlainchatMath.woff2") format("woff2"),
+    url("moz-extension://__MSG_@@extension_id__/fonts/PlainchatMath.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plainchat Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src:
+    url("chrome-extension://__MSG_@@extension_id__/fonts/KaTeX_Main-Regular.woff2") format("woff2"),
+    url("moz-extension://__MSG_@@extension_id__/fonts/KaTeX_Main-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plainchat Serif";
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src:
+    url("chrome-extension://__MSG_@@extension_id__/fonts/KaTeX_Main-Bold.woff2") format("woff2"),
+    url("moz-extension://__MSG_@@extension_id__/fonts/KaTeX_Main-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plainchat Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: block;
+  src:
+    url("chrome-extension://__MSG_@@extension_id__/fonts/KaTeX_Math-Italic.woff2") format("woff2"),
+    url("moz-extension://__MSG_@@extension_id__/fonts/KaTeX_Math-Italic.woff2") format("woff2");
+}
+
 html[data-plainchat="on"][data-plainchat-view^="google-"] {
   --pc-accent: #2c67c5;
   --pc-accent-hover: #2459ad;
@@ -7,6 +47,17 @@ html[data-plainchat="on"][data-plainchat-view^="google-"] {
 html[data-plainchat="on"][data-plainchat-view^="google-"],
 html[data-plainchat="on"][data-plainchat-view^="google-"] body {
   background-image: linear-gradient(var(--pc-bg), var(--pc-bg)) !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="page"] {
+  background: var(--pc-bg) !important;
+  color: var(--pc-text) !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"]:not([data-plainchat-raw])
+  [data-pc-part~="page"]
+  :not(pre, pre *, code, code *, [class*="icon" i], [class*="symbol" i], math, math *, svg, svg *, mjx-container, mjx-container *, .katex, .katex *, [data-pc-part~="formula"], [data-pc-part~="formula"] *) {
+  font-family: var(--pc-font-sans) !important;
 }
 
 html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="clear"] {
@@ -128,8 +179,7 @@ html[data-plainchat="on"][data-plainchat-view^="google-"] :is(p, blockquote)[dat
   letter-spacing: normal !important;
 }
 
-html[data-plainchat="on"][data-plainchat-view^="google-"] :is([data-pc-part~="para"], [data-pc-part~="text"]) :is(span, strong, b, em, i, mark):not(button *, [role="button"] *, [data-pc-part~="cite"], [data-pc-part~="cite"] *),
-html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-region="assistantMessage"] :is(p, li) :is(span, strong, b, em, i, mark):not(button *, [role="button"] *, [data-pc-part~="cite"], [data-pc-part~="cite"] *, .katex *) {
+html[data-plainchat="on"][data-plainchat-view^="google-"]:not([data-plainchat-raw]) :is([data-pc-part~="para"], [data-pc-part~="text"], [data-pc-region="assistantMessage"] :is(p, li)) :is(span, strong, b, em, i, mark):not(button *, [role="button"] *, [data-pc-part~="cite"], [data-pc-part~="cite"] *, math, math *, svg, svg *, mjx-container, mjx-container *, .katex, .katex *, [data-pc-part~="formula"], [data-pc-part~="formula"] *) {
   font-size: inherit !important;
   letter-spacing: inherit !important;
   line-height: inherit !important;
@@ -304,11 +354,124 @@ html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-region="assis
   content: none !important;
 }
 
-html[data-plainchat="on"][data-plainchat-view^="google-"] :is([data-pc-region="page"], [data-pc-part~="fade"]) {
+html[data-plainchat="on"][data-plainchat-view^="google-"] :is([data-pc-region="page"], [data-pc-part~="page"], [data-pc-part~="fade"]) {
   box-shadow: none !important;
 }
 
 html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="tabs"],
 html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="tabs"] :not(svg, svg *) {
   font-family: var(--pc-font-sans) !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula"] {
+  color: var(--pc-text) !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] :is([data-pc-part~="formula-box"], [data-pc-part~="formula-solid"], [data-pc-part~="formula-serif"]) {
+  font-size: 1.21em !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-shape"] {
+  zoom: 1.21;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-solid"] {
+  font-family: "Plainchat Math", "Latin Modern Math", "STIX Two Math", "Cambria Math", math !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-serif"],
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-serif"] * {
+  font-family: "Plainchat Serif", "Latin Modern Roman", serif !important;
+  line-height: 1.2 !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-row"] {
+  margin-block: 0 !important;
+  text-align: center !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] :is([data-pc-part~="formula-box"], [data-pc-part~="formula-serif"])[data-pc-part~="formula-block"] {
+  box-sizing: border-box !important;
+  display: block !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding-block: var(--pc-math-gap) !important;
+  overflow: auto hidden !important;
+  scrollbar-width: thin !important;
+  text-align: center !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] .katex-display:has(> [data-pc-part~="formula-block"]) {
+  margin: 0 !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-solid"][data-pc-part~="formula-block"] {
+  box-sizing: border-box !important;
+  display: block !important;
+  display: block math !important;
+  text-align: center !important;
+  text-align: -moz-center !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  padding-block: var(--pc-math-gap) !important;
+  overflow: auto hidden !important;
+  scrollbar-width: thin !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-shape"][data-pc-part~="formula-block"] {
+  box-sizing: content-box !important;
+  display: block !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  padding-block: calc(var(--pc-math-gap) / 1.21) !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-scroll"] {
+  overflow: auto hidden !important;
+  scrollbar-width: thin !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="formula-box"][data-pc-part~="formula-block"] .katex-html {
+  white-space: nowrap !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"][data-pc-math="lines"] :is([data-pc-part~="formula-box"], [data-pc-part~="formula-serif"])[data-pc-part~="formula-line"] {
+  box-sizing: border-box !important;
+  display: inline-block !important;
+  width: calc(100% - 0.6em) !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding-block: var(--pc-math-gap) !important;
+  overflow: auto hidden !important;
+  scrollbar-width: thin !important;
+  white-space: nowrap !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"][data-pc-math="lines"] [data-pc-part~="formula-solid"][data-pc-part~="formula-line"] {
+  display: block !important;
+  display: block math !important;
+  text-align: center !important;
+  text-align: -moz-center !important;
+  max-width: 100% !important;
+  margin: var(--pc-math-gap) auto !important;
+  overflow: auto hidden !important;
+  scrollbar-width: thin !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"][data-pc-math="lines"] [data-pc-part~="formula-shape"][data-pc-part~="formula-line"] {
+  display: block !important;
+  max-width: 100% !important;
+  margin: calc(var(--pc-math-gap) / 1.21) auto !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"][data-pc-math="lines"] li [data-pc-part~="formula"][data-pc-part~="formula-line"][data-pc-part] {
+  margin: calc(var(--pc-math-gap) / 4) 0 !important;
+  padding-block: 0 !important;
+  text-align: start !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"][data-pc-math="lines"] li [data-pc-part~="formula-solid"][data-pc-part~="formula-line"] {
+  width: fit-content !important;
 }

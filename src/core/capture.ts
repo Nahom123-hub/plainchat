@@ -6,6 +6,9 @@ interface CaptureNode {
   style: Record<string, unknown>;
   children: (CaptureNode | string)[];
   skippedSimilar?: number;
+  formula?: Record<string, unknown>;
+  svg?: Record<string, unknown>;
+  image?: Record<string, unknown>;
 }
 
 export function capturePage(): string {
@@ -13,7 +16,7 @@ export function capturePage(): string {
   const KEEP = new Set(('class role type dir contenteditable disabled aria-expanded aria-hidden aria-current ' +
     'aria-checked aria-selected aria-haspopup data-state data-theme data-mode data-testid data-side data-orientation').split(' '));
   const SKIP = new Set(['head', 'script', 'style', 'noscript', 'template']);
-  const OPAQUE = 'iframe,img,svg,math,textarea,canvas,video,audio,object,.katex';
+  const OPAQUE = 'iframe,img,svg,math,textarea,canvas,video,audio,object,.katex,mjx-container';
   const PERSONAL = /@|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d{6}/i;
   const safe = (v: string): string => (PERSONAL.test(v) || v.length > 80 ? GONE : v);
   const safeClass = (v: string): string => v.split(/\s+/).filter(Boolean)
@@ -60,8 +63,40 @@ export function capturePage(): string {
   const brief = (el: Element): string => [el.localName, el.getAttribute('class'), el.getAttribute('role'), el.getAttribute('data-testid')].join('|');
   const shape = (el: Element): string => brief(el) + '>' + [...new Set([...el.children].map(brief))].join(',');
 
+  const glyphClass = (v: string): string => safeClass(v).replace(/mjx-c[0-9A-F]+/g, 'mjx-c#');
+  const describe = (el: Element, node: CaptureNode): void => {
+    if (el.matches('math, mjx-container, .katex')) {
+      const own = getComputedStyle(el);
+      node.formula = {
+        family: own.fontFamily, size: own.fontSize, line: own.lineHeight, display: own.display,
+        parentSize: el.parentElement ? getComputedStyle(el.parentElement).fontSize : '',
+        parts: [...el.querySelectorAll('*')].slice(0, 40).map((part) => {
+          const s = getComputedStyle(part);
+          return [safe(part.localName), glyphClass(part.getAttribute('class') ?? ''), s.fontFamily, s.fontSize].join('|');
+        }),
+      };
+    }
+    if (el instanceof SVGSVGElement) {
+      const [, , w = 0, h = 0] = (el.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
+      const isIcon = w > 0 && Math.abs(w / h - 1) < 0.1 && !el.closest('mjx-container, .katex');
+      node.svg = {
+        viewBox: el.getAttribute('viewBox') ?? '',
+        shapes: el.querySelectorAll('path, use').length,
+        ...(isIcon ? { path: el.querySelector('path')?.getAttribute('d')?.slice(0, 60) ?? '' } : {}),
+      };
+    }
+    if (el instanceof HTMLImageElement) {
+      node.image = {
+        kind: /^data:image\/[\w+]+|\.(svg|png|webp|gif|jpe?g)(?=\?|$)/.exec(el.getAttribute('src') ?? '')?.[0] ?? 'other',
+        natural: [el.naturalWidth, el.naturalHeight],
+        align: getComputedStyle(el).verticalAlign,
+      };
+    }
+  };
+
   const walk = (el: Element, inherited: Inherited): CaptureNode => {
     const node: CaptureNode = { tag: safe(el.localName), attrs: attributes(el), style: styles(el, inherited), children: [] };
+    describe(el, node);
     if (el.matches(OPAQUE)) return node;
     if (el.localName === 'code') { node.children.push(MASK); return node; }
     const computed = getComputedStyle(el), seen = new Map<string, number>();
@@ -92,7 +127,7 @@ export function capturePage(): string {
     : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   const kind = /^\/(chat|app|search)\/?./.test(location.pathname) ? 'chat' : /^\/(new|app)?\/?$/.test(location.pathname) ? 'new' : 'other';
   const capture = {
-    version: 2, mode, kind,
+    version: 3, mode, kind,
     udm: new URLSearchParams(location.search).get('udm')?.replace(/\D/g, '').slice(0, 3) ?? null,
     viewport: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio },
     prefersDark: matchMedia('(prefers-color-scheme: dark)').matches,

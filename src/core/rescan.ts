@@ -6,6 +6,9 @@ export const VIEW_ATTR = 'data-plainchat-view';
 
 const MIN_GAP_MS = 120;
 const MAX_SHARE = 10;
+const BLOCK = 'p, ul, ol, li, table, pre, blockquote, h1, h2, h3, h4, h5, h6, [role="heading"], section, article';
+const BIG_BLOCK = 8;
+const URGENT_SHARE = 4;
 const WATCHED = ['class', 'style', 'hidden', 'open', 'contenteditable', 'aria-current', 'aria-selected'];
 
 export interface Rescanner {
@@ -21,6 +24,7 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
   let timer: number | undefined;
   let frame = 0;
   let nextAt = 0;
+  let urgentAt = 0;
 
   function run(): void {
     view.clearTimeout(timer);
@@ -36,6 +40,7 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     } catch {
     }
     const ended = view.performance.now();
+    urgentAt = ended + Math.max(MIN_GAP_MS / 8, (ended - began) * URGENT_SHARE);
     nextAt = ended + Math.max(MIN_GAP_MS, (ended - began) * MAX_SHARE);
   }
 
@@ -50,13 +55,19 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     else timer = view.setTimeout(queue, wait);
   }
 
+  const isBlock = (node: Node): boolean =>
+    node instanceof Element && (node.matches(BLOCK) || node.getElementsByTagName('*').length >= BIG_BLOCK);
+
   let rootStyle = pageStyle(root);
   const observer = new MutationObserver((records) => {
     const nextStyle = pageStyle(root);
     const isOurs = nextStyle === rootStyle;
     rootStyle = nextStyle;
     if (records.every((r) => isOurs && r.target === root && r.attributeName === 'style')) return;
-    request();
+    const isUrgent = root.hasAttribute(VIEW_ATTR) && view.performance.now() >= urgentAt &&
+      records.some((r) => [...r.addedNodes].some(isBlock));
+    if (isUrgent) run();
+    else request();
   });
   observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCHED });
   view.addEventListener('resize', request);

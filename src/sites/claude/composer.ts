@@ -1,4 +1,6 @@
 import { isFilled, isNeutral, lookAt, paintNow } from './look';
+import { markDockIcons } from './icons';
+import { measureText, shapeDock } from './row';
 import { boxOf, chain, CONTROLS, INPUTS, isTextLeaf, near, OVERLAYS, sameBox, type Scene } from './scene';
 
 export interface Dock {
@@ -73,7 +75,9 @@ export function markColumn({ doc, found }: Scene, inner: Element): Element | nul
   return null;
 }
 
-export function markDock({ doc, found, width }: Scene, { box, input }: Dock): void {
+export function markDock(scene: Scene, dock: Dock): void {
+  const { doc, found, width } = scene;
+  const { box, input } = dock;
   const rect = boxOf(box);
   const controls = [...box.querySelectorAll(CONTROLS)]
     .filter((el) => !input.contains(el) && !el.parentElement?.closest(CONTROLS))
@@ -102,6 +106,15 @@ export function markDock({ doc, found, width }: Scene, { box, input }: Dock): vo
       if (skin.piece !== el) found.part('send-skin', skin.piece);
     }
   }
+  const middle = (rect.left + rect.right) / 2;
+  const sorted = [...row].sort((a, b) => (isRtl ? b.box.left - a.box.left : a.box.left - b.box.left)).map(({ el, box: own }) => ({ el, isStart: (own.left + own.right) / 2 < middle !== isRtl }));
+  markDockIcons(scene, {
+    start: sorted.filter(({ isStart }) => isStart).map(({ el }) => el),
+    end: sorted.filter(({ isStart }) => !isStart).map(({ el }) => el),
+    hasText: measureText(input).width > 0,
+  });
+  const shape = shapeDock(scene, dock, row);
+  if (!shape) for (const name of ['bar', 'bar-in', 'bar-start', 'bar-end', 'extra']) delete found.parts[name];
 
   for (const control of doc.querySelectorAll(CONTROLS)) {
     if (box.contains(control) || control.closest(OVERLAYS) || control.parentElement?.closest(CONTROLS)) continue;
@@ -142,5 +155,8 @@ export function findGreeting({ found }: Scene, { box }: Dock): void {
     }
     if (best) break;
   }
-  if (best) found.part('greet', best.el);
+  if (!best) return;
+  found.part('greet', best.el);
+  const lift = [best.el, ...chain(best.el)].filter((el) => !el.contains(box)).at(-1);
+  if (lift) found.part('lift', lift);
 }

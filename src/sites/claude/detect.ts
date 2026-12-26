@@ -1,6 +1,7 @@
 import type { Detection } from '../../core/types';
 import { currentPlace } from './gate';
 import { findDock, findGreeting, markColumn, markDock } from './composer';
+import { markOtherIcons, markSideIcons } from './icons';
 import { markOverlays } from './overlays';
 import { boxOf, chain, CONTROLS, Findings, near, type Scene } from './scene';
 import { findPanels, findSide, markSide, paintBehind } from './shell';
@@ -29,6 +30,7 @@ export function detectClaude(doc: Document): Detection | null {
   if (side) {
     skip.add(side);
     markSide(scene, side);
+    markSideIcons(scene, side);
   }
   if (!dock) {
     if (side) paintBehind(scene, side, null, skip);
@@ -52,6 +54,7 @@ export function detectClaude(doc: Document): Detection | null {
     markThreadColumn(scene, first, rect);
     markActions(scene, first, dock.box, rect);
   }
+  markOtherIcons(scene, side, dock.box, place === 'home' && !doc.location.pathname.startsWith('/project'), skip);
   return { view: place === 'home' ? 'claude-home' : 'claude-chat', regions: found.regions, parts: found.parts };
 }
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Plainchat",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Gives Claude, Gemini and Google AI one plain, familiar chat look.",
   "permissions": [
     "storage"
@@ -46,6 +46,18 @@
         "styles/icons.css"
       ],
       "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*.woff2"
+      ],
+      "matches": [
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://www.google.com/*"
+      ]
     }
   ]
 }

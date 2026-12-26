@@ -495,5 +495,9 @@ export function detectGoogle(doc: Document): Detection | null {
     markControls(scene, composer, rail, tabs, answers, panels);
     if (!first) findGreeting(scene, composer);
   }
+  if (view === 'google-answer') {
+    for (const el of found.regions.page ?? []) found.part('page', el);
+    delete found.regions.page;
+  }
   return { view, regions: found.regions, parts: found.parts };
 }
