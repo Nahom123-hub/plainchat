@@ -1221,3 +1221,43 @@ html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-region="compo
   box-shadow: none !important;
   pointer-events: none !important;
 }
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-glow~="self"],
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-glow~="before"]::before,
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-glow~="after"]::after {
+  clip-path: inset(50%) !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-glow~="calm"] {
+  transition: none !important;
+  border-image: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-glow~="calm"][data-pc-region="composer"] {
+  box-shadow: var(--pc-composer-shadow) !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="wait"] {
+  position: relative !important;
+}
+
+html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="wait"]::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: calc(100% + var(--pc-answer-gap, 53px) - 16px) auto auto 2px !important;
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+  background: var(--pc-send-bg) !important;
+  animation: pc-pulse 1.4s ease-in-out infinite !important;
+  pointer-events: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-plainchat="on"][data-plainchat-view^="google-"] [data-pc-part~="wait"]::after {
+    animation: none !important;
+  }
+}

@@ -32,10 +32,16 @@ export interface Detection {
   readonly parts: Readonly<Record<string, Iterable<Element>>>;
 }
 
+export interface Guard {
+  check(records: readonly MutationRecord[]): void;
+  stop(): void;
+}
+
 export interface SiteAdapter {
   readonly id: string;
   matches(url: URL): boolean;
   readonly regions: RegionSelectors;
   detect?(doc: Document): Detection | null;
   settle?(doc: Document): boolean;
+  guard?(doc: Document): Guard;
 }

@@ -3,6 +3,7 @@ import { PART_ATTR, REGION_ATTR } from '../../core/tagger';
 import type { Detection, Region } from '../../core/types';
 import { findAnswers, readAnswer } from './answer';
 import { currentView } from './gate';
+import { hasGlowed } from './glow';
 import { markActions, markBoxIcons, markBubbleIcons, markRailIcons } from './icons';
 import { clearFades, shapeRow } from './row';
 
@@ -451,9 +452,40 @@ function findGreeting({ look, found }: Scene, composer: Element): void {
   }
 }
 
+function isShown(root: Element): boolean {
+  return [root, ...root.querySelectorAll('*')].slice(0, 60).some((el) => {
+    if (el.closest('[data-pc-glow~="self"]')) return false;
+    if (el.matches('svg, img, video, canvas, button')) return true;
+    return [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && /\S/.test(node.nodeValue ?? ''));
+  });
+}
+
+function markWait({ doc, look, found }: Scene, answers: readonly Element[], column: Span): void {
+  const bubble = [...(found.regions.userMessage ?? [])].at(-1);
+  if (!bubble || !hasGlowed(doc)) return;
+  if (answers.some((answer) => (bubble.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)) return;
+  const width = column.right - column.left;
+  const path = [bubble, ...chain(bubble)];
+  const inColumn = path.slice(0, path.findIndex((el) => el.getBoundingClientRect().width > width + 16) >>> 0);
+  const host = inColumn.find((el) => {
+    const box = el.getBoundingClientRect();
+    return el !== bubble && box.width >= width * 0.8 && box.left <= column.left + 48;
+  });
+  if (!host) return;
+  for (const el of inColumn) {
+    for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
+      const box = next.getBoundingClientRect();
+      if (next.querySelector('[data-pc-region="composer"]') || found.is('composer', next) || /absolute|fixed/.test(look(next)?.position ?? 'static')) continue;
+      if (box.height >= 10 && box.width >= 4 && next.checkVisibility() && isShown(next)) return;
+    }
+  }
+  found.part('wait', host);
+}
+
 export function detectGoogle(doc: Document): Detection | null {
   const view = currentView(doc);
-  if (!view || !doc.body) return null;
+  if (!view) return null;
+  if (!doc.body) return { view, regions: {}, parts: {} };
   if (looker?.doc !== doc) looker = { doc, look: createLooker(doc) };
   const scene: Scene = { doc, look: looker.look, found: new Findings() };
   const { found } = scene;
@@ -465,7 +497,7 @@ export function detectGoogle(doc: Document): Detection | null {
     columns.set(doc, { left: box.left + spare, right: box.right - spare });
   }
   const column = columns.get(doc);
-  if (!column) return null;
+  if (!column) return { view, regions: {}, parts: {} };
 
   const { innerHeight: height } = doc.defaultView ?? window;
   const rail = findRail(scene, height);
@@ -488,6 +520,7 @@ export function detectGoogle(doc: Document): Detection | null {
     }
   }
 
+  markWait(scene, answers, column);
   if (rail) markRailIcons(scene, rail);
   for (const bubble of found.regions.userMessage ?? []) markBubbleIcons(scene, bubble);
   markActions(scene, answers);

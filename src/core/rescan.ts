@@ -84,8 +84,10 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
   const isBoxChange = ({ target }: MutationRecord): boolean =>
     target instanceof Element && target.closest(BOX) !== null && target.closest(TYPED) === null;
 
+  const guard = adapter.guard?.(doc);
   let rootStyle = pageStyle(root);
   const observer = new MutationObserver((records) => {
+    guard?.check(records);
     const nextStyle = pageStyle(root);
     const isOurs = nextStyle === rootStyle;
     rootStyle = nextStyle;
@@ -108,6 +110,7 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     request,
     stop() {
       observer.disconnect();
+      guard?.stop();
       view.removeEventListener('resize', request);
       view.removeEventListener('load', request);
       doc.removeEventListener('load', request, true);
