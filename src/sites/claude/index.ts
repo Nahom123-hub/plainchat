@@ -1,8 +1,9 @@
 import type { SiteAdapter } from '../../core/types';
-import { CLAUDE_SELECTORS } from './selectors';
+import { detectClaude } from './detect';
 
 export const claudeAdapter: SiteAdapter = {
   id: 'claude',
   matches: (url) => url.protocol === 'https:' && url.hostname === 'claude.ai',
-  regions: CLAUDE_SELECTORS,
+  regions: {},
+  detect: detectClaude,
 };
