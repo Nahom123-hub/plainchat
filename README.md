@@ -12,14 +12,18 @@ These files always hold the latest version. Sign in to GitHub first, because the
 
 - [Firefox](https://github.com/Nahom123-hub/plainchat/raw/main/downloads/plainchat-firefox.zip)
 - [Edge and Chrome](https://github.com/Nahom123-hub/plainchat/raw/main/downloads/plainchat-edge-chrome.zip)
+- [Source code for Mozilla's review](https://github.com/Nahom123-hub/plainchat/raw/main/downloads/plainchat-source.zip)
 
 ## Build
 
+Built on Linux x64 with Node.js 22.24.0 and npm 10.9.9, both from https://nodejs.org. All other tools are open source and pinned in `package-lock.json`.
+
 1. `npm ci`
 2. `npm run build`
-3. `npm run package` to also refresh the files in `downloads`
 
-This creates `dist/chromium` (Edge and Chrome) and `dist/firefox`.
+This creates `dist/chromium` (Edge and Chrome) and `dist/firefox`. The files in `dist/firefox` are identical to those in the submitted add-on.
+
+`npm run package` also refreshes the files in `downloads`. It needs git for the source file.
 
 ## Install
 
@@ -35,7 +39,7 @@ This creates `dist/chromium` (Edge and Chrome) and `dist/firefox`.
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on** and choose `plainchat-firefox.zip`. You do not need to unzip it.
 
-Firefox removes temporary add-ons when it closes. A permanent install needs a copy signed by Mozilla.
+Firefox removes temporary add-ons when it closes. For a permanent install, follow `docs/firefox-signing.md`.
 
 ## Use
 

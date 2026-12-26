@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
-    "package": "npm run build && node scripts/package.mjs"
+    "package": "npm run build && node scripts/package.mjs && npm run source",
+    "source": "git archive --format=zip --output=downloads/plainchat-source.zip HEAD . \":(exclude)downloads\""
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
