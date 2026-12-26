@@ -6,6 +6,13 @@ A browser extension for Edge, Chrome and Firefox that gives Claude, Gemini and G
 
 Gemini, Google's home page, Google AI Mode and Claude are restyled. Claude is a first version, tested only on local copies of its pages.
 
+## Download
+
+These files always hold the latest version. Sign in to GitHub first, because the project is private.
+
+- [Firefox](https://github.com/Nahom123-hub/plainchat/raw/main/downloads/plainchat-firefox.zip)
+- [Edge and Chrome](https://github.com/Nahom123-hub/plainchat/raw/main/downloads/plainchat-edge-chrome.zip)
+
 ## Build
 
 1. `npm ci`
@@ -19,13 +26,13 @@ This creates `dist/chromium` (Edge and Chrome) and `dist/firefox`.
 
 1. Open `edge://extensions` or `chrome://extensions`.
 2. Turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `chromium` folder.
+3. Unzip the download, click **Load unpacked** and choose the `plainchat-edge-chrome` folder.
 4. Reload open Claude, Gemini and Google tabs.
 
 **Firefox 140 or newer**
 
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on** and choose the Firefox zip, or `manifest.json` in `dist/firefox`.
+2. Click **Load Temporary Add-on** and choose `plainchat-firefox.zip`. You do not need to unzip it.
 
 Firefox removes temporary add-ons when it closes. A permanent install needs a copy signed by Mozilla.
 
