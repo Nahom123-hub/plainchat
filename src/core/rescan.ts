@@ -11,6 +11,8 @@ const BIG_BLOCK = 8;
 const URGENT_SHARE = 4;
 const DONE = '[data-pc-region="assistantMessage"], [data-pc-region="composer"], head';
 const MAX_PASSES = 5;
+const SLOW_MS = 8;
+const TYPING_MS = 500;
 const BURST_MS = 250;
 const BURST_RUNS = 16;
 const BOX = '[data-pc-region="composer"]';
@@ -32,6 +34,32 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
   let nextAt = 0;
   let urgentAt = 0;
   let bursts: number[] = [];
+  let dockFrame = 0;
+  let typedAt = -Infinity;
+  let cost = 0;
+
+  function runDock(): boolean {
+    if (!adapter.detectDock) return false;
+    try {
+      for (let pass = 0; pass < MAX_PASSES; pass++) {
+        const found = adapter.detectDock(doc);
+        if (!found) return false;
+        tagger.tagDetected(found);
+        if (!adapter.settle || adapter.settle(doc)) break;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function runDockSoon(): void {
+    if (dockFrame !== 0) return;
+    dockFrame = view.requestAnimationFrame(() => {
+      dockFrame = 0;
+      if (!runDock()) request();
+    });
+  }
 
   function run(): void {
     view.clearTimeout(timer);
@@ -50,6 +78,7 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     } catch {
     }
     const ended = view.performance.now();
+    cost = ended - began;
     urgentAt = ended + Math.max(MIN_GAP_MS / 8, (ended - began) * URGENT_SHARE);
     nextAt = ended + Math.max(MIN_GAP_MS, (ended - began) * MAX_SHARE);
   }
@@ -60,7 +89,8 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
       timer = undefined;
       frame = view.requestAnimationFrame(run);
     };
-    const wait = nextAt - view.performance.now();
+    const pause = cost > SLOW_MS ? typedAt + TYPING_MS : 0;
+    const wait = Math.max(nextAt, pause) - view.performance.now();
     if (wait <= 0) queue();
     else timer = view.setTimeout(queue, wait);
   }
@@ -85,7 +115,12 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
   const isBoxChange = ({ target, type }: MutationRecord): boolean =>
     target instanceof Element && target.closest(BOX) !== null && (target.closest(TYPED) === null || (type === 'attributes' && target.matches(TYPED)));
 
-  const guard = adapter.guard?.(doc, run);
+  const isInDock = (node: EventTarget | null): boolean =>
+    adapter.dock !== undefined && node instanceof Element && node.closest(adapter.dock) !== null;
+
+  const guard = adapter.guard?.(doc, () => {
+    if (!runDock()) run();
+  });
   const isThreadChange = ({ target, addedNodes }: MutationRecord): boolean =>
     target instanceof Element && target.closest(DONE) === null && [...addedNodes].some((node) => node instanceof HTMLElement && node.offsetHeight > 0);
 
@@ -96,6 +131,10 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     const isOurs = nextStyle === rootStyle;
     rootStyle = nextStyle;
     if (records.every((r) => isOurs && r.target === root && r.attributeName === 'style')) return;
+    if (records.every((r) => (r.target === root && isOurs && r.attributeName === 'style') || isInDock(r.target))) {
+      if (hasBurst() && runDock()) return;
+      if (adapter.detectDock) return runDockSoon();
+    }
     const isLive = root.hasAttribute(VIEW_ATTR);
     if (!isLive || !records.some((r) => [...r.addedNodes].some(isBlock) || (adapter.guard && isThreadChange(r)) || (adapter.settle && isBoxChange(r)))) request();
     else if (hasBurst()) run();
@@ -103,11 +142,19 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     else hurry();
   });
   observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCHED });
+  const onSettled = ({ target }: Event): void => {
+    if (isInDock(target)) runDockSoon();
+    else request();
+  };
+  const onInput = (): void => {
+    typedAt = view.performance.now();
+  };
   view.addEventListener('resize', request);
   view.addEventListener('load', request);
   doc.addEventListener('load', request, true);
-  doc.addEventListener('transitionend', request, true);
-  doc.addEventListener('animationend', request, true);
+  doc.addEventListener('transitionend', onSettled, true);
+  doc.addEventListener('animationend', onSettled, true);
+  doc.addEventListener('input', onInput, true);
 
   return {
     run,
@@ -118,8 +165,10 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
       view.removeEventListener('resize', request);
       view.removeEventListener('load', request);
       doc.removeEventListener('load', request, true);
-      doc.removeEventListener('transitionend', request, true);
-      doc.removeEventListener('animationend', request, true);
+      doc.removeEventListener('transitionend', onSettled, true);
+      doc.removeEventListener('animationend', onSettled, true);
+      doc.removeEventListener('input', onInput, true);
+      view.cancelAnimationFrame(dockFrame);
       view.clearTimeout(timer);
       view.cancelAnimationFrame(frame);
       root.removeAttribute(VIEW_ATTR);

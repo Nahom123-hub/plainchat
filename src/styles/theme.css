@@ -2103,3 +2103,14 @@ html[data-plainchat="on"] input-area-v2 button.input-area-switch .logo-pill-labe
 html[data-plainchat="on"] input-area-v2 button.input-area-switch .dropdown-icon {
   margin: 0 !important;
 }
+
+@media screen {
+  html[data-plainchat="on"] .conversation-container[data-pc-rest] {
+    contain-intrinsic-size: auto 600px !important;
+  }
+
+  html[data-plainchat="on"] .conversation-container[data-pc-rest="on"] {
+    content-visibility: auto !important;
+    overflow-clip-margin: 48px !important;
+  }
+}

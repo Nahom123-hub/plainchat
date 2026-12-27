@@ -1,4 +1,5 @@
 import { createRescanner } from './rescan';
+import { restTurns } from './rest';
 import { createTagger } from './tagger';
 import { watchTheme } from './theme';
 import type { SiteAdapter } from './types';
@@ -52,6 +53,7 @@ function start(adapter: SiteAdapter, doc: Document): () => void {
       for (const node of removedNodes) if (node instanceof Element) removed.add(node);
     }
     if (added.size > 0) tagger.tagAdded(added);
+    if (added.size > 0 || removed.size > 0) rest?.check();
     if (changed.size > 0) tagger.tagChanged(changed);
     isThemeStale ||= [...added].some((el) => AFFECTS_THEME.has(el.tagName));
     if (frame === 0 && (removed.size > 0 || isThemeStale)) frame = view.requestAnimationFrame(settle);
@@ -68,12 +70,14 @@ function start(adapter: SiteAdapter, doc: Document): () => void {
   tagger.tagTree(root);
   const rescanner = createRescanner(adapter, doc, tagger);
   rescanner?.run();
+  const rest = adapter.turnClass === undefined ? null : restTurns(doc, adapter.turnClass);
 
   return () => {
     observer.disconnect();
     view.cancelAnimationFrame(frame);
     removed.clear();
     rescanner?.stop();
+    rest?.stop();
     theme.stop();
     tagger.clear();
     root.removeAttribute(ROOT_ATTR);

@@ -1,6 +1,7 @@
 import { createLooker, type Look, type Looker, type Paint } from '../../core/look';
 import { REGION_ATTR } from '../../core/tagger';
 import type { Detection, Region } from '../../core/types';
+import { DOCK } from './allow';
 import { findAnswers, readAnswer } from './answer';
 import { currentView } from './gate';
 import { hasGlowed } from './glow';
@@ -34,6 +35,14 @@ export class Findings {
 
   part(name: string, el: Element): void {
     (this.parts[name] ??= new Set()).add(el);
+  }
+
+  copy(without: Element | null): Findings {
+    const next = new Findings();
+    const keep = (els: Iterable<Element>): Set<Element> => new Set([...els].filter((el) => !without?.contains(el)));
+    for (const name of Object.keys(this.regions) as Region[]) next.regions[name] = keep(this.regions[name] ?? []);
+    for (const [name, els] of Object.entries(this.parts)) next.parts[name] = keep(els);
+    return next;
   }
 
   is(name: Region, el: Element): boolean {
@@ -374,14 +383,14 @@ function skinOf({ look }: Scene, control: Element): { el: Element; look: Look } 
   return null;
 }
 
-function markControls(scene: Scene, composer: Element, rail: Element | null, tabs: Element | null, answers: readonly Element[], panels: readonly Element[]): void {
+function markControls(scene: Scene, within: ParentNode, composer: Element, rail: Element | null, tabs: Element | null, answers: readonly Element[], panels: readonly Element[]): void {
   const { doc, look, found } = scene;
   const dock = composer.getBoundingClientRect();
   const isHome = answers.length === 0 && (found.regions.userMessage?.size ?? 0) === 0;
   const { innerWidth: width } = doc.defaultView ?? window;
   const own = [...(found.regions.userMessage ?? []), ...(found.parts['file'] ?? [])];
 
-  for (const control of doc.querySelectorAll(CONTROLS)) {
+  for (const control of within.querySelectorAll(CONTROLS)) {
     if (tabs?.contains(control) || control.closest(OVERLAYS)) continue;
     if (control.hasAttribute(REGION_ATTR) && look(control) === null) continue;
     if (own.some((el) => el.contains(control))) continue;
@@ -529,8 +538,53 @@ function markWait(scene: Scene, answers: readonly Element[], column: Span): void
   digits(scene, host, 'my', bubble.getBoundingClientRect().bottom + 59 - base.bottom);
 }
 
+interface Memory {
+  readonly view: string;
+  readonly composer: Element;
+  readonly dock: Element;
+  readonly outside: Findings;
+  readonly rail: Element | null;
+  readonly tabs: Element | null;
+  readonly answers: readonly Element[];
+  readonly panels: readonly Element[];
+}
+
+const memories = new WeakMap<Document, () => Memory | null>();
+
+function dressBox(scene: Scene, view: string, composer: Element): void {
+  if (!scene.found.is('composer', composer)) return;
+  markBoxIcons(scene, composer);
+  const input = scene.found.regions.composerInput?.values().next().value;
+  if (!input) return;
+  if (view === 'google-answer') shapeRow(scene, composer, input);
+  else clearFades(scene, composer, input, []);
+}
+
+function finish(view: string, found: Findings): Detection {
+  if (view === 'google-answer') {
+    for (const el of found.regions.page ?? []) found.part('page', el);
+    delete found.regions.page;
+  }
+  return { view, regions: found.regions, parts: found.parts };
+}
+
+export function detectGoogleDock(doc: Document): Detection | null {
+  const memory = memories.get(doc)?.();
+  if (!memory || looker?.doc !== doc || currentView(doc) !== memory.view || !memory.dock.isConnected) return null;
+  const { view, composer, dock, outside, rail, tabs, answers, panels } = memory;
+  if (!dock.matches(DOCK) || !dock.contains(composer)) return null;
+  const scene: Scene = { doc, look: looker.look, found: outside.copy(null) };
+  if (keepComposer(scene) !== composer) return null;
+  paintBehind(scene, composer, composer);
+  paintDock(scene, composer);
+  markControls(scene, dock, composer, rail, tabs, answers, panels);
+  dressBox(scene, view, composer);
+  return finish(view, scene.found);
+}
+
 export function detectGoogle(doc: Document): Detection | null {
   const view = currentView(doc);
+  memories.delete(doc);
   if (!view) return null;
   if (!doc.body) return { view, regions: {}, parts: {} };
   if (looker?.doc !== doc) looker = { doc, look: createLooker(doc) };
@@ -584,20 +638,19 @@ export function detectGoogle(doc: Document): Detection | null {
   if (composer) {
     paintBehind(scene, found.is('composer', composer) ? composer : (composer.firstElementChild ?? composer), composer);
     paintDock(scene, composer);
-    markControls(scene, composer, rail, tabs, answers, panels);
+    markControls(scene, doc, composer, rail, tabs, answers, panels);
     if (!first) findGreeting(scene, composer);
-    if (found.is('composer', composer)) {
-      markBoxIcons(scene, composer);
-      const input = found.regions.composerInput?.values().next().value;
-      if (input) {
-        if (view === 'google-answer') shapeRow(scene, composer, input);
-        else clearFades(scene, composer, input, []);
-      }
-    }
+    dressBox(scene, view, composer);
   }
-  if (view === 'google-answer') {
-    for (const el of found.regions.page ?? []) found.part('page', el);
-    delete found.regions.page;
+  const result = finish(view, found);
+  if (view === 'google-answer' && composer && found.is('composer', composer)) {
+    let memory: Memory | null | undefined;
+    memories.set(doc, () => {
+      if (memory !== undefined) return memory;
+      const dock = composer.closest(DOCK);
+      memory = dock && { view, composer, dock, outside: found.copy(dock), rail, tabs, answers, panels };
+      return memory;
+    });
   }
-  return { view, regions: found.regions, parts: found.parts };
+  return result;
 }

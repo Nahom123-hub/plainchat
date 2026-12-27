@@ -41,7 +41,10 @@ export interface SiteAdapter {
   readonly id: string;
   matches(url: URL): boolean;
   readonly regions: RegionSelectors;
+  readonly turnClass?: string;
+  readonly dock?: string;
   detect?(doc: Document): Detection | null;
+  detectDock?(doc: Document): Detection | null;
   settle?(doc: Document): boolean;
   guard?(doc: Document, run: () => void): Guard;
 }

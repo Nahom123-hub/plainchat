@@ -13,4 +13,5 @@ export const geminiAdapter: SiteAdapter = {
   id: 'gemini',
   matches: (url) => url.protocol === 'https:' && url.hostname === 'gemini.google.com',
   regions,
+  turnClass: 'conversation-container',
 };

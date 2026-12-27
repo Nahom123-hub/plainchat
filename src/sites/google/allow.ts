@@ -3,6 +3,7 @@ import { boxOf, chain, CONTROLS } from './scene';
 type Grant = 'path' | 'hold' | 'tree';
 
 export const ALLOW_ATTR = 'data-pc-allow';
+export const DOCK = `[${ALLOW_ATTR}~="dock"]`;
 
 const POPUPS = '[role="menu"], [role="dialog"], [role="listbox"], [role="tooltip"], [popover]';
 const FIELDS = 'textarea, select, label, [role="textbox"], [contenteditable]:not([contenteditable="false"]), input:not([type="hidden"])';
