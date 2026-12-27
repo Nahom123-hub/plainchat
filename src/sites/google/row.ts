@@ -1,62 +1,55 @@
+import { noteForm } from '../../core/notes';
 import { PART_ATTR } from '../../core/tagger';
 import { boxOf, chain, CONTROLS, near, type Scene } from './scene';
 
-type Mode = 'one' | 'two';
-type Side = 'start' | 'end';
+type Form = 'one' | 'two' | 'plain';
 
 interface Item {
   readonly el: Element;
   readonly box: DOMRect;
 }
 
-interface Cell {
+interface Shift {
   readonly el: Element;
-  readonly control: Element;
-  readonly side: Side;
-  readonly at: number;
-  readonly isRound: boolean;
+  readonly x: number;
+  readonly y: number;
+}
+
+interface Text {
+  readonly left: number;
+  readonly right: number;
+  readonly middle: number;
 }
 
 interface Plan {
   readonly box: Element;
   readonly input: Element;
   readonly editor: Element;
-  readonly cells: readonly Cell[];
-  readonly extras: readonly Element[];
-  readonly head: number;
-  readonly tail: number;
-  readonly isRest: boolean;
-  readonly key: string;
+  readonly form: Form;
+  readonly targets: readonly Shift[];
+  readonly state: string;
 }
 
-interface Fault {
-  readonly level: number;
-  readonly until: number;
-}
-
-const ROOT_ATTR = 'data-plainchat';
-const FREE_ATTR = 'data-plainchat-free';
 const LINE = 24;
-const SIZE = 36;
-const INSET = 8;
+const CENTRE = 26;
+const TOP_LINE = 30;
 const START_STEP = 40;
 const END_STEP = 44;
-const PAD_STEP = 12;
+const TEXT_LEFT = 51;
+const TEXT_LEFT_TWO = 18;
+const SPREAD = 10;
 const MAX_CELLS = 5;
-const SLACK = 24;
-const RETRY_MS = 4000;
+const MAX_CHARS = 48;
+const MIN_CHARS = 40;
 const VIVID = 90;
 const POPUPS = '[role="menu"], [role="dialog"], [role="listbox"], [role="tooltip"]';
 
-const modes = new WeakMap<Element, Mode>();
-const plans = new WeakMap<Element, Plan>();
-const watched = new WeakMap<Element, Element>();
-const wraps = new WeakMap<Element, number>();
+const forms = new WeakMap<Element, Form>();
+const locked = new WeakSet<Element>();
 const anchors = new WeakSet<Element>();
-const capped = new WeakSet<Element>();
-const refused = new WeakSet<Element>();
-const centres = new WeakMap<Element, number>();
-const faults = new WeakMap<Element, Map<string, Fault>>();
+const spreads = new WeakMap<Element, { width: number; spread: number }>();
+const broken = new WeakSet<Element>();
+const heard = new WeakSet<Element>();
 const current = new WeakMap<Document, Plan>();
 
 const partsOf = (el: Element): readonly string[] => el.getAttribute(PART_ATTR)?.split(' ') ?? [];
@@ -82,111 +75,6 @@ function measure(input: Element): { width: number; lines: number; first: DOMRect
     }
   }
   return { width, lines: first ? Math.max(blocks, Math.round((bottom - top) / LINE)) : blocks, first };
-}
-
-function isEmpty(input: Element): boolean {
-  return input instanceof HTMLTextAreaElement ? input.textLength === 0 : measure(input).width === 0;
-}
-
-function overflows(area: HTMLTextAreaElement): boolean {
-  const style = viewOf(area).getComputedStyle(area);
-  const inner = area.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  return inner >= (parseFloat(style.lineHeight) || LINE) * 1.6;
-}
-
-function decideArea(area: HTMLTextAreaElement, was: Mode | undefined): Mode {
-  const size = area.textLength;
-  if (size === 0) return 'one';
-  if (was === 'two') return size < (wraps.get(area) ?? 0) - 2 ? 'one' : 'two';
-  if (!overflows(area)) return 'one';
-  wraps.set(area, size);
-  return 'two';
-}
-
-function levelOf({ box, key }: Plan): number {
-  const fault = faults.get(box)?.get(key);
-  return fault && fault.until > viewOf(box).performance.now() ? fault.level : 0;
-}
-
-function decide(plan: Plan): Mode {
-  const { box, input, extras, head, tail } = plan;
-  const was = modes.get(box);
-  const room = boxOf(box).width - 2 - head - tail;
-  let mode: Mode;
-  if (extras.length > 0 || room < 160 || levelOf(plan) > 0) mode = 'two';
-  else if (input instanceof HTMLTextAreaElement) mode = decideArea(input, was);
-  else {
-    const { width, lines } = measure(input);
-    mode = lines > 1 || width > room - (was === 'two' ? SLACK : 0) ? 'two' : 'one';
-  }
-  modes.set(box, mode);
-  return mode;
-}
-
-function show(box: Element, mode: Mode): void {
-  const parts = partsOf(box);
-  const now = parts.find((part) => part === 'one' || part === 'two');
-  if (now && now !== mode) box.setAttribute(PART_ATTR, parts.map((part) => (part === now ? mode : part)).join(' '));
-}
-
-function sync(plan: Plan): void {
-  if (!partsOf(plan.box).some((part) => part === 'one' || part === 'two')) return;
-  const mode = decide(plan);
-  show(plan.box, mode);
-  if (mode === 'one' && plan.input instanceof HTMLTextAreaElement && overflows(plan.input)) {
-    wraps.set(plan.input, plan.input.textLength);
-    modes.set(plan.box, 'two');
-    show(plan.box, 'two');
-  }
-}
-
-function watch(box: Element, input: Element): void {
-  if (watched.get(box) === input) return;
-  watched.set(box, input);
-  const doc = box.ownerDocument;
-  let width = boxOf(box).width;
-  const update = (): void => {
-    if (!box.isConnected || watched.get(box) !== input || !doc.documentElement.hasAttribute(ROOT_ATTR)) {
-      edits.disconnect();
-      sizes.disconnect();
-      input.removeEventListener('input', update);
-      if (watched.get(box) === input) watched.delete(box);
-      return;
-    }
-    const plan = plans.get(box);
-    if (plan) sync(plan);
-  };
-  const edits = new MutationObserver(update);
-  const sizes = new ResizeObserver(() => {
-    const next = boxOf(box).width;
-    if (near(next, width, 0.5)) return;
-    width = next;
-    update();
-  });
-  if (!(input instanceof HTMLTextAreaElement)) edits.observe(input, { childList: true, characterData: true, subtree: true });
-  input.addEventListener('input', update);
-  sizes.observe(box);
-}
-
-function widen({ doc, found }: Scene, box: Element): void {
-  const view = doc.defaultView ?? window;
-  const rect = boxOf(box);
-  const centre = (rect.left + rect.right) / 2;
-  if (partsOf(box).includes('wide')) {
-    if (near(centre, centres.get(box) ?? centre, 1.5) && near(rect.width, 768, 1.5)) found.part('wide', box);
-    else refused.add(box);
-    return;
-  }
-  if (refused.has(box) || rect.width < 728 || rect.width >= 767) return;
-  const extra = (768 - rect.width) / 2;
-  const parent = box.parentElement;
-  const isTight = chain(box).some((el) => {
-    const own = boxOf(el);
-    return view.getComputedStyle(el).overflowX !== 'visible' && (own.left > rect.left - extra || own.right < rect.right + extra);
-  });
-  if (!parent || isTight || !near(boxOf(parent).width, rect.width, 1) || rect.left - extra < 72 || rect.right + extra > view.innerWidth - 8) return;
-  centres.set(box, centre);
-  found.part('wide', box);
 }
 
 interface End {
@@ -222,91 +110,6 @@ function isSeen(el: Element, box: Element, ends: ReadonlyMap<Element, End>): boo
     if ((end?.scale ?? scaleOf(transform) ?? 1) < 0.3 || (scale !== 'none' && Number(scale.split(' ')[0]) < 0.3)) return false;
   }
   return true;
-}
-
-interface Native {
-  readonly rect: DOMRect;
-  readonly controls: readonly Item[];
-  readonly unseen: readonly Element[];
-  readonly row: readonly Item[];
-  readonly cells: ReadonlyMap<Element, Element>;
-  readonly editor: Element;
-  readonly holders: ReadonlySet<Element>;
-  readonly extras: readonly Element[];
-}
-
-function nativeBox(el: Element): DOMRect {
-  const own = boxOf(el);
-  if (!(el instanceof HTMLElement) || el.offsetWidth === 0) return own;
-  const x = (own.left + own.right) / 2;
-  const y = (own.top + own.bottom) / 2;
-  return new DOMRect(x - el.offsetWidth / 2, y - el.offsetHeight / 2, el.offsetWidth, el.offsetHeight);
-}
-
-function readNative({ look, found }: Scene, box: Element, input: Element): Native {
-  box.setAttribute(FREE_ATTR, '');
-  try {
-    const rect = boxOf(box);
-    const inputBox = boxOf(input);
-    const ends = endsIn(box);
-    const all = [...box.querySelectorAll(CONTROLS)].filter((el) => !el.parentElement?.closest(CONTROLS) && !el.closest(POPUPS));
-    const unseen = all.filter((el) => !isSeen(el, box, ends));
-    const controls = all.filter((el) => !unseen.includes(el)).map((el) => ({ el, box: nativeBox(el) }))
-      .filter(({ box: own }) => own.width >= 12 && own.height >= 12);
-    const row = controls.filter(({ box: own }) => own.height <= 56 && own.bottom > inputBox.bottom - 12 && own.bottom > rect.bottom - 76);
-    const cells = new Map(row.map((item) => [item.el, cellOf(item.el, box, input, row)]));
-    const tops = [...cells.values()];
-
-    let editor: Element = input;
-    for (let up = input.parentElement; up && up !== box && !tops.some((cell) => up?.contains(cell)); up = up.parentElement) editor = up;
-    const path = chain(input);
-    const outer = editor === input ? path.slice(0, path.indexOf(box)) : path.slice(path.indexOf(editor) + 1, path.indexOf(box));
-    const holders = new Set([...outer, ...tops.flatMap((cell) => between(box, cell))]);
-
-    const extras: Element[] = [];
-    for (const el of [box, ...holders]) {
-      for (const child of el.children) {
-        if (child.contains(input) || holders.has(child) || tops.some((cell) => child === cell || child.contains(cell))) continue;
-        const own = boxOf(child);
-        if (own.height < 4 || own.width < 4 || child.childNodes.length === 0 || !isSeen(child, box, ends)) continue;
-        if (/absolute|fixed/.test(look(child)?.position ?? 'static') || found.parts['bare']?.has(child)) continue;
-        extras.push(child);
-      }
-    }
-    return { rect, controls, unseen, row, cells, editor, holders, extras };
-  } finally {
-    box.removeAttribute(FREE_ATTR);
-  }
-}
-
-interface Memory {
-  readonly input: Element;
-  readonly watcher: MutationObserver;
-  readonly key: string;
-  readonly native: Native;
-  isStale: boolean;
-}
-
-const memories = new WeakMap<Element, Memory>();
-const LOOKS = ['class', 'style', 'hidden', 'disabled', 'aria-label', 'aria-hidden', 'aria-disabled'];
-
-function recall(scene: Scene, box: Element, input: Element): Native {
-  const { doc } = scene;
-  const key = `${viewOf(box).innerWidth}|${doc.styleSheets.length}|${doc.documentElement.className}`;
-  const known = memories.get(box);
-  const isMoving = box.getAnimations({ subtree: true }).some(({ playState }) => playState === 'running');
-  if (known && known.input === input && known.key === key && !known.isStale && !isMoving && known.watcher.takeRecords().length === 0) return known.native;
-  known?.watcher.disconnect();
-  const native = readNative(scene, box, input);
-  const memory: Memory = {
-    input, key, native, isStale: isMoving,
-    watcher: new MutationObserver(() => {
-      memory.isStale = true;
-    }),
-  };
-  memory.watcher.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: LOOKS });
-  memories.set(box, memory);
-  return native;
 }
 
 function cellOf(control: Element, box: Element, input: Element, row: readonly Item[]): Element {
@@ -359,12 +162,135 @@ export function clearFades({ found, look }: Scene, box: Element, input: Element,
   }
 }
 
+function shiftOf(el: Element): { x: number; y: number } {
+  const { translate } = viewOf(el).getComputedStyle(el);
+  const [x = 0, y = 0] = (translate.match(/-?[\d.]+(?=px)/g) ?? []).map(Number);
+  return { x, y };
+}
+
+function restOf(el: Element): DOMRect {
+  const own = boxOf(el);
+  const { x, y } = shiftOf(el);
+  return new DOMRect(own.left - x, own.top - y, own.width, own.height);
+}
+
+function controlBox(el: Element): DOMRect {
+  const own = restOf(el);
+  if (!(el instanceof HTMLElement) || el.offsetWidth === 0) return own;
+  const x = (own.left + own.right) / 2;
+  const y = (own.top + own.bottom) / 2;
+  return new DOMRect(x - el.offsetWidth / 2, y - el.offsetHeight / 2, el.offsetWidth, el.offsetHeight);
+}
+
+function textOf(input: Element, editor: Element): Text {
+  const el = (input instanceof HTMLTextAreaElement ? null : input.querySelector(':scope > p, :scope > div')) ?? input;
+  const style = viewOf(el).getComputedStyle(el);
+  const own = boxOf(el);
+  const moved = shiftOf(editor);
+  const line = Math.min(parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.4 || LINE, 40);
+  return {
+    left: own.left - moved.x + el.clientLeft + parseFloat(style.paddingLeft) + parseFloat(style.textIndent),
+    right: own.right - moved.x - parseFloat(style.paddingRight),
+    middle: own.top - moved.y + el.clientTop + parseFloat(style.paddingTop) + line / 2,
+  };
+}
+
+function isEmpty(input: Element): boolean {
+  return input instanceof HTMLTextAreaElement ? input.textLength === 0 : measure(input).width === 0;
+}
+
+function isLong(input: Element, was: Form | undefined, room: number): boolean {
+  if (!(input instanceof HTMLTextAreaElement)) {
+    const { width, lines } = measure(input);
+    return lines > 1 || width > room - (was === 'two' ? LINE : 0);
+  }
+  listen(input);
+  if (input.textLength === 0) {
+    broken.delete(input);
+    return false;
+  }
+  return broken.has(input) || input.textLength > (was === 'two' ? MIN_CHARS : MAX_CHARS);
+}
+
+function listen(input: HTMLTextAreaElement): void {
+  if (heard.has(input)) return;
+  heard.add(input);
+  input.addEventListener('input', (event) => {
+    const kind = event instanceof InputEvent ? event.inputType : '';
+    const line = parseFloat(viewOf(input).getComputedStyle(input).lineHeight) || LINE;
+    const isPastedTall = /Paste|Drop|Replacement/.test(kind) && input.scrollHeight >= line * 2.7;
+    if (/LineBreak|Paragraph/.test(kind) || isPastedTall) broken.add(input);
+  }, true);
+}
+
+function spreadOf(box: Element, rect: DOMRect): number {
+  const known = spreads.get(box);
+  if (known && near(known.width, rect.width, 2)) return known.spread;
+  const view = viewOf(box);
+  const isTight = chain(box).some((el) => {
+    const own = boxOf(el);
+    return view.getComputedStyle(el).overflowX !== 'visible' && (own.left > rect.left - SPREAD || own.right < rect.right + SPREAD);
+  });
+  const isRoomy = rect.width >= 740 && rect.width <= 756 && rect.left >= 82 && rect.right <= view.innerWidth - 18;
+  const spread = isRoomy && !isTight ? SPREAD : 0;
+  spreads.set(box, { width: rect.width, spread });
+  return spread;
+}
+
+export function digits({ found }: Scene, el: Element, name: string, value: number): void {
+  const size = Math.abs(Math.round(value));
+  if (size === 0) return;
+  if (value < 0) found.part(`${name}-neg`, el);
+  const [hundreds, tens, ones] = [Math.floor(size / 100), Math.floor(size / 10) % 10, size % 10];
+  if (hundreds) found.part(`${name}-h${hundreds}`, el);
+  if (tens) found.part(`${name}-t${tens}`, el);
+  if (ones) found.part(`${name}-o${ones}`, el);
+}
+
+function hasNotice(box: Element, rect: DOMRect): boolean {
+  for (const el of [box, ...chain(box)]) {
+    if (boxOf(el).height > 480) return false;
+    for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
+      const own = boxOf(next);
+      if (own.height >= 8 && own.top >= rect.bottom - 4 && own.left < rect.right && own.right > rect.left && /\S/.test(next.textContent ?? '')) return true;
+    }
+  }
+  return false;
+}
+
+function stateOf(box: Element, input: Element, editor: Element): string {
+  const rect = boxOf(box);
+  const text = textOf(input, editor);
+  const controls = [...box.querySelectorAll(CONTROLS)].filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true } as CheckVisibilityOptions));
+  return [rect.width, rect.height, text.left - rect.left, text.middle - rect.top, controls.length].map(Math.round).join('|') + isEmpty(input);
+}
+
+export function hasMoved(doc: Document): boolean {
+  const plan = current.get(doc);
+  return plan !== undefined && (!plan.box.isConnected || stateOf(plan.box, plan.input, plan.editor) !== plan.state);
+}
+
 export function shapeRow(scene: Scene, box: Element, input: Element): void {
   const { doc, found, look } = scene;
-  current.delete(doc);
-  const { rect, controls, unseen, row, cells: cellsBy, editor, holders, extras } = recall(scene, box, input);
+  const rect = boxOf(box);
+  const ends = endsIn(box);
+  const controls = [...box.querySelectorAll(CONTROLS)]
+    .filter((el) => !el.parentElement?.closest(CONTROLS) && !el.closest(POPUPS) && isSeen(el, box, ends))
+    .map((el) => ({ el, box: controlBox(el) }))
+    .filter(({ box: own }) => own.width >= 12 && own.height >= 12);
   clearFades(scene, box, input, controls);
 
+  let editor: Element = input;
+  for (let up = input.parentElement; up && up !== box && !controls.some(({ el }) => up?.contains(el)); up = up.parentElement) editor = up;
+  if (isEmpty(input)) {
+    for (const el of [input, ...chain(input)]) {
+      if (el === box) break;
+      if (el.scrollTop > 0) el.scrollTop = 0;
+    }
+  }
+  const text = textOf(input, editor);
+
+  const row = controls.filter(({ box: own }) => own.height <= 60 && own.bottom > rect.bottom - 80 && (own.top + own.bottom) / 2 > text.middle + 8);
   for (const { el } of row) {
     const vivid = [el, ...el.querySelectorAll('div, span')].find((node) => {
       const own = look(node);
@@ -378,162 +304,95 @@ export function shapeRow(scene: Scene, box: Element, input: Element): void {
   const isAccent = (el: Element): boolean => [el, ...el.querySelectorAll('*')].some((node) => found.parts['accent']?.has(node));
   const isSend = (el: Element): boolean =>
     isAccent(el) || [...el.querySelectorAll('svg')].some((icon) => found.parts['ic-send']?.has(icon) || found.parts['ic-stop']?.has(icon));
-    const middle = (rect.left + rect.right) / 2;
+  const middle = (rect.left + rect.right) / 2;
   const left = (a: Item, b: Item): number => a.box.left - b.box.left;
   const start = row.filter(({ el, box: own }) => !isSend(el) && (own.left + own.right) / 2 < middle).sort(left);
   const end = row.filter((item) => !start.includes(item)).sort((a, b) => Number(isSend(b.el)) - Number(isSend(a.el)) || -left(a, b));
   const isRound = ({ box: own }: Item): boolean => own.width >= 20 && own.width <= 60 && near(own.width, own.height, 16);
+  for (const item of row) if (isRound(item) && item.el.querySelector('svg') && !isAccent(item.el)) clearControl(scene, cellOf(item.el, box, input, row), item.el);
 
-  for (const item of row) {
-    const cell = cellsBy.get(item.el);
-    if (cell && isRound(item) && item.el.querySelector('svg') && !isAccent(item.el)) clearControl(scene, cell, item.el);
-  }
-
-  const active = doc.activeElement;
-  const isForeign = active !== null && active !== input && box.contains(active) && active.matches('input, textarea');
   const isWideLast = (items: readonly Item[]): boolean => items.every((item, index) => isRound(item) || (index === items.length - 1 && item.box.width <= 200));
-  if (isForeign || row.length === 0 || start.length > MAX_CELLS || end.length >= MAX_CELLS || !isWideLast(start) || !isWideLast(end) ||
-    viewOf(box).getComputedStyle(box).direction === 'rtl') return;
-
-  if (controls.some(({ el }) => editor.contains(el))) return;
-  const path = chain(input);
-  const inner = editor === input ? [] : path.slice(0, path.indexOf(editor));
-
-  const isRest = !end.some(({ el }) => isSend(el)) && (end.length === 0 || isEmpty(input));
-  const pill = (items: readonly Item[]): number => {
+  const isKnown = row.length > 0 && start.length <= MAX_CELLS && end.length < MAX_CELLS && isWideLast(start) && isWideLast(end) &&
+    rect.height >= 84 && viewOf(box).getComputedStyle(box).direction !== 'rtl' && !locked.has(box);
+  const isRest = !end.some(({ el }) => isSend(el));
+  const spread = isKnown ? spreadOf(box, rect) : 0;
+  const edges = { left: rect.left - spread, right: rect.right + spread, line: rect.bottom - CENTRE };
+  const wideOf = (items: readonly Item[]): number => {
     const last = items.at(-1);
-    return last && !isRound(last) ? Math.ceil((last.box.width - SIZE) / PAD_STEP) : 0;
+    return last && !isRound(last) ? last.box.width - 36 : 0;
   };
-  const endCount = end.length + (isRest ? 1 : 0);
-  const head = start.length > 0 ? 10 + START_STEP * start.length + pill(start) * PAD_STEP : 24;
-  const tail = INSET + END_STEP * endCount + pill(end) * PAD_STEP;
-  const describe = (items: readonly Item[], side: Side): Cell[] => items.map((item, index) => ({
-    el: cellsBy.get(item.el) ?? item.el, control: item.el, side, at: index + (side === 'end' && isRest ? 1 : 0), isRound: isRound(item),
-  }));
-  const plan: Plan = {
-    box, input, editor, extras, head, tail, isRest,
-    cells: [...describe(start, 'start'), ...describe(end, 'end')],
-    key: [start.length, end.length, extras.length, isRest, Math.round(rect.width / 40), input.localName].join('|'),
-  };
-  plans.set(box, plan);
-  if (levelOf(plan) > 1) return;
-  current.set(doc, plan);
+  const limit = edges.right - 8 - END_STEP * (end.length + (isRest ? 1 : 0)) - wideOf(end);
+  const lead = edges.left + (start.length > 0 ? TEXT_LEFT + START_STEP * (start.length - 1) + wideOf(start) : 24);
+  const hasAttachment = controls.length > row.length || text.middle - rect.top > 60;
+  const was = forms.get(box);
+  let form: Form = !isKnown ? 'plain' : hasAttachment || limit - lead < 160 || isLong(input, was, limit - lead) ? 'two' : 'one';
 
-  const mode = decide(plan);
-  show(box, mode);
-  found.part(mode, box);
+  const targets: Shift[] = [];
+  const push = (el: Element, x: number, y: number): void => {
+    targets.push({ el, x: Math.round(x), y: Math.round(y) });
+  };
+  if (form !== 'plain') {
+    const place = (items: readonly Item[], side: 1 | -1, from: number): void => items.forEach((item, index) => {
+      const own = item.box;
+      const slot = index + (side === -1 && isRest ? 1 : 0);
+      const centre = from + side * (CENTRE + (side === 1 ? START_STEP : END_STEP) * slot + (isRound(item) ? 0 : (own.width - 36) / 2));
+      push(item.el, centre - (own.left + own.right) / 2, edges.line - (own.top + own.bottom) / 2);
+    });
+    place(start, 1, edges.left);
+    place(end, -1, edges.right);
+    const isScrolled = [input, ...chain(input)].some((el) => box.contains(el) && el.scrollTop > 0);
+    const drop = hasAttachment || isScrolled ? 0 : Math.max(0, rect.top + TOP_LINE - text.middle);
+    push(editor, (form === 'one' ? lead : edges.left + TEXT_LEFT_TWO) - text.left, form === 'one' ? edges.line - text.middle : drop);
+  }
+  const isFar = targets.some(({ x, y }) => Math.abs(x) > 260 || Math.abs(y) > 260);
+  if (isFar) form = 'plain';
+  forms.set(box, form);
+  current.set(doc, { box, input, editor, form, targets: form === 'plain' ? [] : targets, state: stateOf(box, input, editor) });
+  noteForm(box, input, `${form}${isRest ? ' rest' : ''}`, {
+    isKnown, isFar, isRest, hasAttachment, spread, controls: controls.length, start: start.length, end: end.length, isLocked: locked.has(box),
+    width: rect.width, height: rect.height, textLeft: text.left - rect.left, textMiddle: text.middle - rect.top, room: limit - lead,
+    shifts: targets.map(({ x, y }) => `${x},${y}`).join(' '), sizes: row.map(({ box: own }) => `${own.width}x${own.height}`).join(' '),
+  });
+  for (const item of row) if (isRound(item)) found.part(isAccent(item.el) ? 'disc-on' : 'disc', item.el);
+  if (form === 'plain') return;
+
+  found.part('pill', box);
+  found.part(form, box);
   if (isRest) found.part('rest', box);
+  if (spread > 0) found.part('wide', box);
+  if (!hasNotice(box, rect)) found.part('cover', box);
   if (!anchors.has(box) && viewOf(box).getComputedStyle(box).position === 'static') anchors.add(box);
   if (anchors.has(box)) found.part('anchor', box);
-  for (const el of unseen) if (partsOf(el).some((part) => part === 'round' || part === 'cell-wide' || part === 'gone')) found.part('gone', el);
-  for (const el of holders) found.part('flat', el);
-  for (const el of extras) found.part('extra', el);
-  for (const { el, control, side, at, isRound: isSmall } of plan.cells) {
-    found.part('cell', el);
-    found.part(`cell-${side}`, el);
-    found.part(`at-${at}`, el);
-    if (!isSmall) found.part('cell-wide', el);
-    if (!isSmall || el === control) continue;
-    for (const layer of between(el, control)) found.part('cell-in', layer);
-    found.part('cell-in', control);
-  }
-  for (const { control, isRound: isSmall } of plan.cells) if (isSmall) found.part('round', control);
-
-  found.part('editor', editor);
-  found.part(`heads-${start.length}`, editor);
-  found.part(`tails-${endCount}`, editor);
-  if (pill(start) > 0) found.part(`head-pad-${pill(start)}`, editor);
-  if (pill(end) > 0) found.part(`tail-pad-${pill(end)}`, editor);
-  if (capped.has(box)) found.part('cap', editor);
-  const isOver = editor !== input && /absolute|fixed/.test(look(input)?.position ?? 'static');
-  const stack = input.parentElement;
-  if (editor !== input) {
-    for (const el of inner) found.part('flat-in', el);
-    found.part(isOver ? 'over' : 'flat-in', input);
-    if (stack) found.part(stack === editor ? 'stack-editor' : 'stack', stack);
-  }
-  for (const el of editor === input ? [] : [input, ...inner]) {
-    for (const child of el.parentElement?.children ?? []) {
-      if (child === el || child.contains(input)) continue;
-      const own = look(child);
-      const style = viewOf(child).getComputedStyle(child);
-      if (style.display === 'none') continue;
-      const isOut = /absolute|fixed/.test(own?.position ?? 'static');
-      if (isOut) found.part('ghost', child);
-      else if (style.visibility === 'hidden' || style.opacity === '0') found.part(isOver ? 'flat-in' : 'mirror', child);
-      else if (boxOf(child).height >= 4) found.part('ghost', child);
-    }
-  }
-  widen(scene, box);
-  watch(box, input);
-}
-
-function isTidy(plan: Plan, mode: Mode): boolean {
-  const { box, input, editor, cells, extras, head, isRest } = plan;
-  const doc = box.ownerDocument;
-  const rect = boxOf(box);
-  if (rect.width === 0 || !box.isConnected) return true;
-  const line = rect.bottom - INSET - SIZE / 2;
-  if (mode === 'one' && (rect.height < 50 || rect.height > 56 || !near((rect.top + rect.bottom) / 2, line, 2))) return false;
-
-  for (const { control, side, at, isRound } of cells) {
-    const own = boxOf(control);
-    const middle = (own.left + own.right) / 2;
-    if (!near((own.top + own.bottom) / 2, line, 2) || own.left < rect.left || own.right > rect.right || own.top < rect.top) return false;
-    if (!isRound) continue;
-    const wanted = side === 'start' ? rect.left + INSET + SIZE / 2 + START_STEP * at : rect.right - INSET - SIZE / 2 - END_STEP * at;
-    if (!near(own.width, SIZE, 2) || !near(own.height, SIZE, 2) || !near(middle, wanted, 2)) return false;
-  }
-  if (isRest && cells.some(({ side, at }) => side === 'end' && at === 0)) return false;
-
-  const style = viewOf(input).getComputedStyle(input);
-  const own = boxOf(input);
-  const text = {
-    left: own.left + input.clientLeft + parseFloat(style.paddingLeft) + parseFloat(style.textIndent),
-    top: own.top + input.clientTop + parseFloat(style.paddingTop),
-    bottom: own.bottom - input.clientTop - parseFloat(style.paddingBottom),
+  const move = (el: Element, x: number, y: number): void => {
+    found.part('moved', el);
+    digits(scene, el, 'mx', x);
+    digits(scene, el, 'my', y);
   };
-  const first = input instanceof HTMLTextAreaElement ? null : measure(input).first;
-  const left = first?.left ?? text.left;
-  const lead = mode === 'one' ? 1 + head : 18;
-  const frame = boxOf(editor);
-  const isScrolled = own.height > frame.height + 2 || [input, ...chain(input)].some((el) => box.contains(el) && el.scrollTop > 0);
-  if (!near(left - rect.left, lead, 3) || (!isScrolled && text.top < rect.top + 8)) return false;
-  if (mode === 'one') {
-    const centre = first ? (first.top + first.bottom) / 2 : (text.top + text.bottom) / 2;
-    if (!near(centre, (rect.top + rect.bottom) / 2, 2.5) || text.bottom - text.top > LINE + 6) return false;
-    if (input instanceof HTMLTextAreaElement && (overflows(input) || input.scrollTop > 2)) {
-      input.scrollTop = 0;
-      if (overflows(input)) return false;
+  for (const { el, x, y } of targets) move(el, x, y);
+  for (const { el } of row) for (const holder of between(box, el)) if (!holder.contains(input) || holder.contains(editor)) found.part('loose', holder);
+  const shift = targets.at(-1);
+  if (editor === input && shift) {
+    for (const child of input.parentElement?.children ?? []) {
+      if (child === input || controls.some(({ el }) => child.contains(el) || el.contains(child))) continue;
+      if (/absolute|fixed/.test(look(child)?.position ?? (partsOf(child).includes('moved') ? 'absolute' : 'static'))) move(child, shift.x, shift.y);
     }
-  } else {
-    if (rect.height > viewOf(box).innerHeight * 0.6 && !capped.has(box)) {
-      capped.add(box);
-      return false;
-    }
-    if (text.bottom - text.top < LINE - 2) return false;
-    if (frame.bottom > rect.bottom - INSET - SIZE + 4 || frame.top < rect.top - 1) return false;
-    if (extras.some((el) => boxOf(el).bottom > frame.top + 4 || boxOf(el).top < rect.top - 1)) return false;
   }
-  const hit = doc.elementFromPoint(left + 4, Math.min(text.top + LINE / 2, text.bottom - 2));
-  return !hit || !box.contains(hit) || hit === input || input.contains(hit) || hit.contains(input) || !hit.closest(CONTROLS);
+  if (form === 'one') {
+    const own = restOf(editor);
+    found.part('trim', editor);
+    digits(scene, editor, 'cl', Math.max(0, Math.min(299, text.left - own.left - 2)));
+    digits(scene, editor, 'cr', Math.max(0, Math.min(299, own.right + (lead - text.left) - limit)));
+  }
 }
 
 export function settleRow(doc: Document): boolean {
   const plan = current.get(doc);
-  if (!plan) return true;
-  const { box, input, key } = plan;
-  const mode: Mode = partsOf(box).includes('one') ? 'one' : 'two';
-  const wasCapped = capped.has(box);
-  if (isTidy(plan, mode)) return true;
-  if (capped.has(box) !== wasCapped) return false;
-  if (mode === 'one' && input instanceof HTMLTextAreaElement && overflows(input)) {
-    wraps.set(input, input.textLength);
-    modes.set(box, 'two');
-    return false;
-  }
-  const known = faults.get(box) ?? new Map<string, Fault>();
-  known.set(key, { level: mode === 'one' ? 1 : 2, until: viewOf(box).performance.now() + RETRY_MS });
-  faults.set(box, known);
+  if (!plan || plan.form === 'plain' || !plan.box.isConnected) return true;
+  const isPlaced = plan.targets.every(({ el, x, y }) => {
+    const own = shiftOf(el);
+    return near(own.x, x, 1) && near(own.y, y, 1);
+  });
+  if (isPlaced) return true;
+  locked.add(plan.box);
   return false;
 }

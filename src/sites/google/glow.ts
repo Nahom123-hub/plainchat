@@ -1,5 +1,7 @@
 import type { Guard } from '../../core/types';
+import { admit, isInDock, revoke } from './allow';
 import { currentView } from './gate';
+import { hasMoved } from './row';
 import { boxOf, CONTROLS } from './scene';
 
 type Token = 'self' | 'before' | 'after' | 'calm';
@@ -121,7 +123,7 @@ function reaches(el: Element, dock: DOMRect | null, view: Window): boolean {
 
 export const hasGlowed = (doc: Document): boolean => performance.now() - (seen.get(doc) ?? -Infinity) < RECENT_MS;
 
-export function watchGlow(doc: Document): Guard {
+export function watchGlow(doc: Document, run: () => void): Guard {
   const view = doc.defaultView ?? window;
   const marked = new Set<Element>();
   let until = 0;
@@ -136,7 +138,6 @@ export function watchGlow(doc: Document): Guard {
     if (now.includes(token)) return;
     el.setAttribute(GLOW_ATTR, [...now, token].join(' '));
     marked.add(el);
-    seen.set(doc, performance.now());
   }
 
   function isStaged(el: Element, style: CSSStyleDeclaration): boolean {
@@ -156,6 +157,7 @@ export function watchGlow(doc: Document): Guard {
 
   function judge(el: Element, dock: DOMRect | null): void {
     if (SKIPPED.has(el.tagName.toUpperCase()) || el === doc.documentElement || el.closest(ANSWER)) return;
+    if (isInDock(doc, el) && !el.parentElement?.closest(CONTROLS)) return;
     const now = el.getAttribute(GLOW_ATTR) ?? '';
     if (now.includes('self')) return;
     if (el.matches(MEDIA) || (el.localName.includes('-') && el.shadowRoot && el.childElementCount === 0)) {
@@ -213,7 +215,10 @@ export function watchGlow(doc: Document): Guard {
   function loop(): void {
     frame = 0;
     timer = undefined;
-    if (currentView(doc)) sweep();
+    if (currentView(doc)) {
+      sweep();
+      if (hasMoved(doc)) run();
+    }
     if (performance.now() >= until) return;
     timer = view.setTimeout(() => {
       frame = view.requestAnimationFrame(loop);
@@ -222,11 +227,13 @@ export function watchGlow(doc: Document): Guard {
 
   function follow(): void {
     until = performance.now() + WATCH_MS;
+    seen.set(doc, performance.now());
     if (timer === undefined && frame === 0) frame = view.requestAnimationFrame(loop);
   }
 
   function check(records: readonly MutationRecord[]): void {
     if (!currentView(doc)) return;
+    admit(doc, records);
     const roots = new Set<Element>();
     const singles = new Set<Element>();
     for (const { type, target, addedNodes, attributeName } of records) {
@@ -254,6 +261,9 @@ export function watchGlow(doc: Document): Guard {
   const onFocus = (): void => {
     if (currentView(doc)) sweep();
   };
+  const onScroll = ({ target }: Event): void => {
+    if (target instanceof Element && isInDock(doc, target) && hasMoved(doc)) run();
+  };
   const onSend = (event: Event): void => {
     if (event instanceof KeyboardEvent && event.key !== 'Enter') return;
     onFocus();
@@ -261,7 +271,7 @@ export function watchGlow(doc: Document): Guard {
   };
   const listeners: readonly (readonly [string, (event: Event) => void])[] = [
     ['animationstart', onStart], ['transitionrun', onStart], ['focusin', onFocus], ['focusout', onFocus],
-    ['keydown', onSend], ['click', onSend], ['submit', onSend],
+    ['scroll', onScroll], ['keydown', onSend], ['click', onSend], ['submit', onSend],
   ];
   for (const [name, listener] of listeners) doc.addEventListener(name, listener, true);
   if (doc.body && currentView(doc)) scan(doc.body, null, MAX_FIRST);
@@ -275,6 +285,7 @@ export function watchGlow(doc: Document): Guard {
       view.cancelAnimationFrame(frame);
       for (const el of marked) el.removeAttribute(GLOW_ATTR);
       marked.clear();
+      revoke(doc);
       seen.delete(doc);
     },
   };

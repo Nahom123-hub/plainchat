@@ -1,6 +1,6 @@
 import { boxOf, CONTROLS, near, type Scene } from './scene';
 
-type Icon = 'new' | 'settings' | 'plus' | 'mic' | 'send' | 'stop' | 'copy' | 'share' | 'up' | 'down' | 'more' | 'chevron' | 'chevron-up' | 'jump';
+type Icon = 'new' | 'settings' | 'plus' | 'mic' | 'send' | 'stop' | 'copy' | 'share' | 'up' | 'down' | 'more' | 'chevron' | 'chevron-up' | 'jump' | 'temp';
 
 const WORDS: Partial<Record<Icon, readonly string[]>> = {
   new: ['new', 'new chat', 'new thread', 'new search', 'new conversation', 'start new chat', 'start a new chat', 'start new search', 'start a new search'],
@@ -14,6 +14,7 @@ const WORDS: Partial<Record<Icon, readonly string[]>> = {
   up: ['good response', 'thumbs up', 'like', 'helpful', 'this is helpful'],
   down: ['bad response', 'thumbs down', 'dislike', 'not helpful', "this isn't helpful", 'this is not helpful'],
   more: ['more', 'more options', 'more actions'],
+  temp: ['temporary chat', 'start temporary chat', 'start a temporary chat', 'new temporary chat', 'turn on temporary chat', 'incognito', 'incognito chat'],
   jump: ['scroll to bottom', 'jump to bottom', 'scroll down'],
 };
 const NAMES = new Map(Object.entries(WORDS).flatMap(([icon, words]) => words.map((word) => [word, icon as Icon] as const)));
@@ -196,6 +197,10 @@ export function markRailIcons(scene: Scene, rail: Element): void {
     else if (!named && isShown && el === first?.el && isPicture(el)) put(scene, el, 'new');
     else if (!named && isShown && el === last?.el && isRing(el)) put(scene, el, 'settings');
   }
+}
+
+export function markHeaderIcons(scene: Scene, header: Element): void {
+  for (const control of header.querySelectorAll(CONTROLS)) if (nameOf(control) === 'temp') put(scene, control, 'temp');
 }
 
 export function markBubbleIcons(scene: Scene, bubble: Element): void {

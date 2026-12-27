@@ -43,5 +43,5 @@ export interface SiteAdapter {
   readonly regions: RegionSelectors;
   detect?(doc: Document): Detection | null;
   settle?(doc: Document): boolean;
-  guard?(doc: Document): Guard;
+  guard?(doc: Document, run: () => void): Guard;
 }

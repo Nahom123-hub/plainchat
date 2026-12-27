@@ -19,6 +19,8 @@ export interface Look extends Paint {
   readonly padBlock: number;
   readonly spaced: boolean;
   readonly clamped: boolean;
+  readonly maxHeight: number;
+  readonly line: number;
   readonly before: Paint | null;
   readonly after: Paint | null;
 }
@@ -96,6 +98,8 @@ export function createLooker(doc: Document): Looker {
       padInline: Math.min(px(style.paddingLeft), px(style.paddingRight)),
       padBlock: Math.min(px(style.paddingTop), px(style.paddingBottom)),
       spaced: px(style.marginTop) + px(style.marginBottom) + px(style.paddingTop) + px(style.paddingBottom) > 0,
+      maxHeight: px(style.maxHeight),
+      line: px(style.lineHeight),
       clamped: style.maxHeight !== 'none' && style.overflowY !== 'visible',
       before: readLayer(view, el, '::before'),
       after: readLayer(view, el, '::after'),

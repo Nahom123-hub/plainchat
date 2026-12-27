@@ -1,11 +1,12 @@
 import { createLooker, type Look, type Looker, type Paint } from '../../core/look';
-import { PART_ATTR, REGION_ATTR } from '../../core/tagger';
+import { REGION_ATTR } from '../../core/tagger';
 import type { Detection, Region } from '../../core/types';
 import { findAnswers, readAnswer } from './answer';
 import { currentView } from './gate';
 import { hasGlowed } from './glow';
+import { findHeaders } from './header';
 import { markActions, markBoxIcons, markBubbleIcons, markRailIcons } from './icons';
-import { clearFades, shapeRow } from './row';
+import { clearFades, digits, shapeRow } from './row';
 
 const INPUTS = 'textarea, [role="textbox"], [contenteditable]:not([contenteditable="false"])';
 const CONTROLS = 'a[href], button, [role="button"], input[type="submit"], input[type="button"]';
@@ -109,6 +110,24 @@ function dressComposer(scene: Scene, input: Element, box: Element, layer: Elemen
   }
 }
 
+interface Choice {
+  readonly input: Element;
+  readonly box: Element;
+  readonly layer: Element | null;
+}
+
+const choices = new WeakMap<Document, Choice>();
+
+function keepComposer(scene: Scene): Element | null {
+  const known = choices.get(scene.doc);
+  if (!known || !known.box.isConnected || !known.box.contains(known.input)) return null;
+  const box = known.box.getBoundingClientRect();
+  const input = known.input.getBoundingClientRect();
+  if (box.width < 280 || box.height < 40 || input.width < 100 || input.height < 14 || known.box.closest(OVERLAYS)) return null;
+  dressComposer(scene, known.input, known.box, known.layer?.isConnected ? known.layer : null);
+  return known.box;
+}
+
 function findComposer(scene: Scene): Element | null {
   const { doc, look } = scene;
   const inputs = [...doc.querySelectorAll(INPUTS)]
@@ -131,6 +150,7 @@ function findComposer(scene: Scene): Element | null {
         const isClip = own !== null && own.radius >= 12 && sheet !== null && sameBox(sheet.getBoundingClientRect(), rect, 6);
         if (isMarked || isPainted || layer || isClip) {
           dressComposer(scene, input, box, layer);
+          choices.set(doc, { input, box, layer });
           return box;
         }
         if (neutral(own)) sheet = box;
@@ -336,7 +356,7 @@ function markBubble({ look, found }: Scene, bubble: Element): void {
     if (el instanceof SVGElement || el.matches(CONTROLS)) continue;
     const skin = look(el);
     if (!skin) continue;
-    if (skin.clamped) found.part('clamped', bubble);
+    if (skin.clamped && Math.floor(skin.maxHeight / 26) < Math.round(skin.maxHeight / (skin.line || 24))) found.part('clamped', bubble);
     if ((neutral(skin) || skin.fade) && !el.closest(CONTROLS)) found.part('bare', el);
     if (skin.before?.fade) found.part('bare-before', el);
     if (skin.after?.fade) found.part('bare-after', el);
@@ -452,17 +472,32 @@ function findGreeting({ look, found }: Scene, composer: Element): void {
   }
 }
 
-function isShown(root: Element): boolean {
-  return [root, ...root.querySelectorAll('*')].slice(0, 60).some((el) => {
-    if (el.closest('[data-pc-glow~="self"]')) return false;
-    if (el.matches('svg, img, video, canvas, button')) return true;
+const hasLetters = (el: Element): boolean => /[\p{L}\p{N}]/u.test(el.textContent ?? '');
+
+function isShown(root: Element, loaders: ReadonlySet<Element>): boolean {
+  return [root, ...root.querySelectorAll('*')].slice(0, 80).some((el) => {
+    if (el.closest('[data-pc-glow~="self"]') || [...loaders].some((loader) => loader.contains(el))) return false;
+    if (el.matches('svg, img, video, canvas, button')) return el.getBoundingClientRect().width >= 4;
     return [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && /\S/.test(node.nodeValue ?? ''));
   });
 }
 
-function markWait({ doc, look, found }: Scene, answers: readonly Element[], column: Span): void {
+function findLoader({ look }: Scene, root: Element, column: Span): Element | null {
+  for (const el of [root, ...root.querySelectorAll('div, span, section')].slice(0, 80)) {
+    const box = el.getBoundingClientRect();
+    if (box.width < 16 || box.height < 12 || box.height > 76 || box.width > 460 || box.left > column.left + 60 || box.left < column.left - 8) continue;
+    const own = look(el);
+    const isBubble = own !== null && own.radius >= 8 && (neutral(own) || own.edge || own.before !== null || own.after !== null);
+    const isDots = !hasLetters(el) && box.width <= 160 && el.querySelector('img, video, a, button, input') === null;
+    if (isBubble || (isDots && (el.childElementCount > 0 || (el.textContent ?? '').trim() !== ''))) return el;
+  }
+  return null;
+}
+
+function markWait(scene: Scene, answers: readonly Element[], column: Span): void {
+  const { doc, look, found } = scene;
   const bubble = [...(found.regions.userMessage ?? [])].at(-1);
-  if (!bubble || !hasGlowed(doc)) return;
+  if (!bubble) return;
   if (answers.some((answer) => (bubble.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0)) return;
   const width = column.right - column.left;
   const path = [bubble, ...chain(bubble)];
@@ -471,15 +506,27 @@ function markWait({ doc, look, found }: Scene, answers: readonly Element[], colu
     const box = el.getBoundingClientRect();
     return el !== bubble && box.width >= width * 0.8 && box.left <= column.left + 48;
   });
-  if (!host) return;
+  const loaders = new Set<Element>();
+  let isBusy = false;
   for (const el of inColumn) {
     for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
-      const box = next.getBoundingClientRect();
       if (next.querySelector('[data-pc-region="composer"]') || found.is('composer', next) || /absolute|fixed/.test(look(next)?.position ?? 'static')) continue;
-      if (box.height >= 10 && box.width >= 4 && next.checkVisibility() && isShown(next)) return;
+      const box = next.getBoundingClientRect();
+      if (box.height < 4 || box.width < 4 || !next.checkVisibility()) continue;
+      const loader = findLoader(scene, next, column);
+      if (loader && hasLetters(loader)) {
+        found.part('status', loader);
+        isBusy = true;
+      } else if (loader) loaders.add(loader);
+      if (isShown(next, loaders)) isBusy = true;
     }
   }
+  if (isBusy || !host || (loaders.size === 0 && !hasGlowed(doc))) return;
+  for (const loader of loaders) found.part('loader', loader);
+  const base = host.getBoundingClientRect();
   found.part('wait', host);
+  digits(scene, host, 'mx', column.left + 22 - base.left);
+  digits(scene, host, 'my', bubble.getBoundingClientRect().bottom + 59 - base.bottom);
 }
 
 export function detectGoogle(doc: Document): Detection | null {
@@ -490,11 +537,10 @@ export function detectGoogle(doc: Document): Detection | null {
   const scene: Scene = { doc, look: looker.look, found: new Findings() };
   const { found } = scene;
 
-  const composer = findComposer(scene);
+  const composer = keepComposer(scene) ?? findComposer(scene);
   if (composer) {
     const box = composer.getBoundingClientRect();
-    const spare = composer.getAttribute(PART_ATTR)?.split(' ').includes('wide') ? 10 : 0;
-    columns.set(doc, { left: box.left + spare, right: box.right - spare });
+    columns.set(doc, { left: box.left, right: box.right });
   }
   const column = columns.get(doc);
   if (!column) return { view, regions: {}, parts: {} };
@@ -520,7 +566,13 @@ export function detectGoogle(doc: Document): Detection | null {
     }
   }
 
+  for (const lead of found.parts['lead'] ?? []) {
+    const bubble = [...(found.regions.userMessage ?? [])].filter((el) => (el.compareDocumentPosition(lead) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).at(-1);
+    const gap = bubble ? lead.getBoundingClientRect().top - bubble.getBoundingClientRect().bottom : 21;
+    digits(scene, lead, 'lp', Math.max(0, Math.min(53, 53 - gap)));
+  }
   markWait(scene, answers, column);
+  if (view === 'google-answer') findHeaders(scene, tabs, composer);
   if (rail) markRailIcons(scene, rail);
   for (const bubble of found.regions.userMessage ?? []) markBubbleIcons(scene, bubble);
   markActions(scene, answers);

@@ -1,3 +1,5 @@
+import { readNotes } from './notes';
+
 type Inherited = { color?: string; fontFamily?: string; fontSize?: string };
 
 interface CaptureNode {
@@ -127,12 +129,13 @@ export function capturePage(): string {
     : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   const kind = /^\/(chat|app|search)\/?./.test(location.pathname) ? 'chat' : /^\/(new|app)?\/?$/.test(location.pathname) ? 'new' : 'other';
   const capture = {
-    version: 3, mode, kind,
+    version: 4, mode, kind,
     udm: new URLSearchParams(location.search).get('udm')?.replace(/\D/g, '').slice(0, 3) ?? null,
     viewport: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio },
     prefersDark: matchMedia('(prefers-color-scheme: dark)').matches,
     colorScheme: getComputedStyle(root).colorScheme,
     styledElements: styled,
+    composer: readNotes(),
     tree,
   };
 

@@ -9,9 +9,10 @@ const MAX_SHARE = 10;
 const BLOCK = 'p, ul, ol, li, table, pre, blockquote, h1, h2, h3, h4, h5, h6, [role="heading"], section, article';
 const BIG_BLOCK = 8;
 const URGENT_SHARE = 4;
+const DONE = '[data-pc-region="assistantMessage"], [data-pc-region="composer"], head';
 const MAX_PASSES = 5;
 const BURST_MS = 250;
-const BURST_RUNS = 6;
+const BURST_RUNS = 16;
 const BOX = '[data-pc-region="composer"]';
 const TYPED = '[data-pc-region="composerInput"]';
 const WATCHED = ['class', 'style', 'hidden', 'open', 'contenteditable', 'aria-current', 'aria-selected'];
@@ -81,10 +82,13 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
   const isBlock = (node: Node): boolean =>
     node instanceof Element && (node.matches(BLOCK) || node.getElementsByTagName('*').length >= BIG_BLOCK);
 
-  const isBoxChange = ({ target }: MutationRecord): boolean =>
-    target instanceof Element && target.closest(BOX) !== null && target.closest(TYPED) === null;
+  const isBoxChange = ({ target, type }: MutationRecord): boolean =>
+    target instanceof Element && target.closest(BOX) !== null && (target.closest(TYPED) === null || (type === 'attributes' && target.matches(TYPED)));
 
-  const guard = adapter.guard?.(doc);
+  const guard = adapter.guard?.(doc, run);
+  const isThreadChange = ({ target, addedNodes }: MutationRecord): boolean =>
+    target instanceof Element && target.closest(DONE) === null && [...addedNodes].some((node) => node instanceof HTMLElement && node.offsetHeight > 0);
+
   let rootStyle = pageStyle(root);
   const observer = new MutationObserver((records) => {
     guard?.check(records);
@@ -93,7 +97,7 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     rootStyle = nextStyle;
     if (records.every((r) => isOurs && r.target === root && r.attributeName === 'style')) return;
     const isLive = root.hasAttribute(VIEW_ATTR);
-    if (!isLive || !records.some((r) => [...r.addedNodes].some(isBlock) || (adapter.settle && isBoxChange(r)))) request();
+    if (!isLive || !records.some((r) => [...r.addedNodes].some(isBlock) || (adapter.guard && isThreadChange(r)) || (adapter.settle && isBoxChange(r)))) request();
     else if (hasBurst()) run();
     else if (view.performance.now() >= urgentAt) run();
     else hurry();
