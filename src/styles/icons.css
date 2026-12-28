@@ -44,7 +44,7 @@ html[data-plainchat="on"] mat-icon:is(
   mask: var(--pc-glyph) center / var(--pc-glyph-size, 1em) no-repeat !important;
 }
 
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is(
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is(
     [data-test-id="new-chat-button"] span[style*="FILL"], [data-test-id="conversation-actions-new-chat"] span[style*="FILL"], [jslog^="188172;"] span[style*="FILL"],
     [data-test-id="temp-chat-button"][aria-pressed="false"] span[style*="FILL"], [data-test-id="temp-chat-button"][aria-pressed="true"] span[style*="FILL"], [data-test-id="dismiss-button"] span[style*="FILL"],
     [data-test-id="ge-optional-redirect-sidenav-promo-dismiss"] span[style*="FILL"], [data-testid="composer-quote-banner-dismiss"] span[style*="FILL"], [jslog^="188891;"] span[style*="FILL"],
@@ -80,7 +80,7 @@ html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is(
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="gemini_chat"], [fonticon="edit_square"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="new-chat-button"] span[style*="FILL"], [data-test-id="conversation-actions-new-chat"] span[style*="FILL"], [jslog^="188172;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="new-chat-button"] span[style*="FILL"], [data-test-id="conversation-actions-new-chat"] span[style*="FILL"], [jslog^="188172;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7'/><path d='M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z'/></svg>");
 }
 
@@ -90,12 +90,12 @@ html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [dat
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="search"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="259052;"] span[style*="FILL"], [jslog^="259027;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="259052;"] span[style*="FILL"], [jslog^="259027;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='m21 21-4.34-4.34'/><circle cx='11' cy='11' r='8'/></svg>");
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="side_nav"], [fonticon="side_nav_expand"], [fonticon="side_navigation"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="side-nav-close-button"] span[style*="FILL"], [data-test-id="side-nav-open-button"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="side-nav-close-button"] span[style*="FILL"], [data-test-id="side-nav-open-button"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='16' x='3' y='4' rx='3'/><path d='M9 4v16'/></svg>");
 }
 
@@ -126,7 +126,7 @@ html[data-plainchat="on"] mat-icon[fonticon="hide_image"] {
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="schedule"], [fonticon="schedule_auto"], [fonticon="pace"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="323932;"] span[style*="FILL"], [jslog^="373718;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="323932;"] span[style*="FILL"], [jslog^="373718;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></svg>");
 }
 
@@ -145,7 +145,7 @@ html[data-plainchat="on"] mat-icon[fonticon="settings_alt"] {
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="add"], [fonticon="add_2"], [fonticon="plus"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="300142;"] span[style*="FILL"], [jslog^="283951;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="300142;"] span[style*="FILL"], [jslog^="283951;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M4 12h16M12 4v16'/></svg>");
 }
 
@@ -168,7 +168,7 @@ html[data-plainchat="on"] mat-icon[fonticon="send"] {
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="stop"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="175863;"][aria-pressed="true"] span[style*="FILL"], [data-test-id="stop-button"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="175863;"][aria-pressed="true"] span[style*="FILL"], [data-test-id="stop-button"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect width='14' height='14' x='5' y='5' rx='2.5' fill='black' stroke='none'/></svg>");
 }
 
@@ -189,17 +189,17 @@ html[data-plainchat="on"] mat-icon:is([fonticon="refresh"], [fonticon="sync"]) {
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="share"], [fonticon="share_1"], [fonticon="share_2"], [fonticon="upload"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="211965;"] span[style*="FILL"], [jslog^="318021;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="211965;"] span[style*="FILL"], [jslog^="318021;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v11.5M7.5 7.5 12 3l4.5 4.5M20.5 14v4a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-4'/></svg>");
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="more_horiz"], [fonticon="more_vert"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="309486;"] span[style*="FILL"], [jslog^="283949;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="309486;"] span[style*="FILL"], [jslog^="283949;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><g fill='black' stroke='none'><circle cx='6.4' cy='12' r='1.6'/><circle cx='12' cy='12' r='1.6'/><circle cx='17.6' cy='12' r='1.6'/></g></svg>");
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="edit"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="186002;"] span[style*="FILL"], [jslog^="288985;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="186002;"] span[style*="FILL"], [jslog^="288985;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/><path d='m15 5 4 4'/></svg>");
 }
 
@@ -233,7 +233,7 @@ html[data-plainchat="on"] mat-icon:is([fonticon="keyboard_arrow_up"], [fonticon=
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="chevron_right"], [fonticon="keyboard_arrow_right"], [fonticon="arrow_right"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="desktop-theme-menu-button"] > div > :last-child span[style*="FILL"], [data-test-id="help-button"] > div > :last-child span[style*="FILL"], [data-test-id="location-menu-button"] > div > :last-child span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="desktop-theme-menu-button"] > div > :last-child span[style*="FILL"], [data-test-id="help-button"] > div > :last-child span[style*="FILL"], [data-test-id="location-menu-button"] > div > :last-child span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='m10 7.5 4.5 4.5-4.5 4.5'/></svg>");
 }
 
@@ -266,7 +266,7 @@ html[data-plainchat="on"] mat-icon[fonticon="arrow_split"] {
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="close"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="temp-chat-button"][aria-pressed="true"] span[style*="FILL"], [data-test-id="dismiss-button"] span[style*="FILL"], [data-test-id="ge-optional-redirect-sidenav-promo-dismiss"] span[style*="FILL"], [data-testid="composer-quote-banner-dismiss"] span[style*="FILL"], [jslog^="188891;"] span[style*="FILL"], [jslog^="251251;"] span[style*="FILL"], [jslog^="393299;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="temp-chat-button"][aria-pressed="true"] span[style*="FILL"], [data-test-id="dismiss-button"] span[style*="FILL"], [data-test-id="ge-optional-redirect-sidenav-promo-dismiss"] span[style*="FILL"], [data-testid="composer-quote-banner-dismiss"] span[style*="FILL"], [jslog^="188891;"] span[style*="FILL"], [jslog^="251251;"] span[style*="FILL"], [jslog^="393299;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M18 6 6 18'/><path d='m6 6 12 12'/></svg>");
 }
 
@@ -275,7 +275,7 @@ html[data-plainchat="on"] mat-icon[fonticon="cancel"] {
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="download"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="mavatar-get-app-button"] span[style*="FILL"], [data-test-id="mavatar-get-app-icon-button"] span[style*="FILL"], [data-test-id="top-bar-get-app-button"] span[style*="FILL"], [data-test-id="desktop-get-app-button"] span[style*="FILL"], [data-test-id="mobile-open-gemini-app"] span[style*="FILL"], [data-test-id="get-app-button"] span[style*="FILL"], [data-test-id="mavatar-footer-download-button"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="mavatar-get-app-button"] span[style*="FILL"], [data-test-id="mavatar-get-app-icon-button"] span[style*="FILL"], [data-test-id="top-bar-get-app-button"] span[style*="FILL"], [data-test-id="desktop-get-app-button"] span[style*="FILL"], [data-test-id="mobile-open-gemini-app"] span[style*="FILL"], [data-test-id="get-app-button"] span[style*="FILL"], [data-test-id="mavatar-footer-download-button"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 15V3'/><path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/><path d='m7 10 5 5 5-5'/></svg>");
 }
 
@@ -292,12 +292,12 @@ html[data-plainchat="on"] mat-icon[fonticon="folder"] {
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="push_pin"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="186001;"] span[style*="FILL"], [jslog^="288986;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="186001;"] span[style*="FILL"], [jslog^="288986;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><g transform='rotate(45 12 12)'><path d='M12 17v5'/><path d='M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z'/></g></svg>");
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="unpin"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="186007;"] span[style*="FILL"], [jslog^="288987;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="186007;"] span[style*="FILL"], [jslog^="288987;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 17v5'/><path d='M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89'/><path d='m2 2 20 20'/><path d='M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11'/></svg>");
 }
 
@@ -315,7 +315,7 @@ html[data-plainchat="on"] mat-icon[fonticon="check_box"] {
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="delete"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="delete-button"] span[style*="FILL"], [jslog^="288984;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="delete-button"] span[style*="FILL"], [jslog^="288984;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M10 11v6'/><path d='M14 11v6'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/><path d='M3 6h18'/><path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/></svg>");
 }
 
@@ -358,7 +358,7 @@ html[data-plainchat="on"] mat-icon[fonticon="bug_report"] {
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="lock"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="feature-preview-nav-entry"] + div div[aria-hidden="true"] > span[style*="FILL"], [role="menuitemradio"][data-test-id^="bard-mode-option-"][aria-checked="false"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="feature-preview-nav-entry"] + div div[aria-hidden="true"] > span[style*="FILL"], [role="menuitemradio"][data-test-id^="bard-mode-option-"][aria-checked="false"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><rect width='18' height='11' x='3' y='11' rx='2' ry='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>");
 }
 
@@ -429,7 +429,7 @@ html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [jsl
 }
 
 html[data-plainchat="on"] mat-icon:is([fonticon="menu_book"], [fonticon="auto_stories"], [fonticon="guided_learning"]),
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="272446;"] span[style*="FILL"], [jslog^="367595;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="272446;"] span[style*="FILL"], [jslog^="367595;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M12 5v16'/><path d='M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z'/></svg>");
 }
 
@@ -438,7 +438,7 @@ html[data-plainchat="on"] mat-icon[fonticon="book_5"] {
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="notebook"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="283950;"] span[style*="FILL"], [jslog^="317495;"] span[style*="FILL"], [jslog^="296526;"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="283950;"] span[style*="FILL"], [jslog^="317495;"] span[style*="FILL"], [jslog^="296526;"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M2 6h4'/><path d='M2 10h4'/><path d='M2 14h4'/><path d='M2 18h4'/><rect width='16' height='20' x='4' y='2' rx='2'/><path d='M16 2v20'/></svg>");
 }
 
@@ -489,7 +489,7 @@ html[data-plainchat="on"] mat-icon:is([fonticon="today"], [fonticon="calendar_to
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="spark_outline"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([jslog^="392148;"] span[style*="FILL"], [data-test-id="mobile-open-about-gemini"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([jslog^="392148;"] span[style*="FILL"], [data-test-id="mobile-open-about-gemini"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z'/></svg>");
 }
 
@@ -540,7 +540,7 @@ html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [jsl
 }
 
 html[data-plainchat="on"] mat-icon[fonticon="person"],
-html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) :is([data-test-id="sign-out-banner"] span[style*="FILL"], [data-test-id="mode-picker-sign-in-button"] span[style*="FILL"]) {
+html[data-plainchat="on"] :is(#gemini-full-app-root, [data-base-ui-portal]) [style*="FILL"]:is([data-test-id="sign-out-banner"] span[style*="FILL"], [data-test-id="mode-picker-sign-in-button"] span[style*="FILL"]) {
   --pc-glyph: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/><circle cx='12' cy='7' r='4'/></svg>");
 }
 

@@ -1,6 +1,6 @@
 import { pageStyle } from './theme';
 import type { Tagger } from './tagger';
-import type { SiteAdapter } from './types';
+import type { Detection, SiteAdapter } from './types';
 
 export const VIEW_ATTR = 'data-plainchat-view';
 
@@ -11,7 +11,10 @@ const BIG_BLOCK = 8;
 const URGENT_SHARE = 4;
 const DONE = '[data-pc-region="assistantMessage"], [data-pc-region="composer"], head';
 const MAX_PASSES = 5;
-const SLOW_MS = 8;
+const SLICE_MS = 4;
+const IDLE_WAIT_MS = 1000;
+const FRESH_MS = 1500;
+const FRESH_COST_MS = 120;
 const TYPING_MS = 500;
 const BURST_MS = 250;
 const BURST_RUNS = 16;
@@ -36,7 +39,23 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
   let bursts: number[] = [];
   let dockFrame = 0;
   let typedAt = -Infinity;
-  let cost = 0;
+  let slicing = false;
+  let idle = 0;
+  let isStale = false;
+  let freshUntil = 0;
+  let freshCost = 0;
+  let toLearn: Detection | null = null;
+  let learning = 0;
+
+  function learnSoon(found: Detection | null): void {
+    if (!found || !adapter.learn) return;
+    toLearn = found;
+    learning ||= view.requestIdleCallback(() => {
+      learning = 0;
+      if (toLearn) adapter.learn?.(doc, toLearn);
+      toLearn = null;
+    }, { timeout: IDLE_WAIT_MS });
+  }
 
   function runDock(): boolean {
     if (!adapter.detectDock) return false;
@@ -66,11 +85,15 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     view.cancelAnimationFrame(frame);
     timer = undefined;
     frame = 0;
+    slicing = false;
+    view.cancelIdleCallback(idle);
     const began = view.performance.now();
     try {
       for (let pass = 0; pass < MAX_PASSES; pass++) {
         const found = adapter.detect?.(doc) ?? null;
         tagger.tagDetected(found);
+        adapter.resync?.(found);
+        learnSoon(found);
         if (!found) root.removeAttribute(VIEW_ATTR);
         else if (root.getAttribute(VIEW_ATTR) !== found.view) root.setAttribute(VIEW_ATTR, found.view);
         if (!found || !adapter.settle || adapter.settle(doc)) break;
@@ -78,20 +101,68 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     } catch {
     }
     const ended = view.performance.now();
-    cost = ended - began;
     urgentAt = ended + Math.max(MIN_GAP_MS / 8, (ended - began) * URGENT_SHARE);
     nextAt = ended + Math.max(MIN_GAP_MS, (ended - began) * MAX_SHARE);
   }
 
-  function request(): void {
-    if (timer !== undefined || frame !== 0) return;
-    const queue = (): void => {
-      timer = undefined;
-      frame = view.requestAnimationFrame(run);
+  function runSliced(): void {
+    const steps = adapter.steps?.(doc);
+    if (!steps) return;
+    frame = 0;
+    slicing = true;
+    isStale = false;
+    let spent = 0;
+    const later = (): void => {
+      idle = view.requestIdleCallback(slice, { timeout: IDLE_WAIT_MS });
     };
-    const pause = cost > SLOW_MS ? typedAt + TYPING_MS : 0;
+    const slice = (deadline: IdleDeadline): void => {
+      const from = view.performance.now();
+      let isLost = false;
+      try {
+        let step = steps.next();
+        while (!step.done && view.performance.now() - from < SLICE_MS && (deadline.didTimeout || deadline.timeRemaining() > 2)) step = steps.next();
+        if (!step.done) {
+          spent += view.performance.now() - from;
+          later();
+          return;
+        }
+        const found = step.value;
+        isLost = [...(found?.regions.composer ?? [])].some((el) => !el.isConnected);
+        if (!isLost) {
+          tagger.tagDetected(found);
+          adapter.resync?.(found);
+          learnSoon(found);
+          if (!found) root.removeAttribute(VIEW_ATTR);
+          else if (root.getAttribute(VIEW_ATTR) !== found.view) root.setAttribute(VIEW_ATTR, found.view);
+        }
+      } catch {
+      }
+      const now = view.performance.now();
+      spent += now - from;
+      slicing = false;
+      urgentAt = now + Math.max(MIN_GAP_MS / 8, spent * URGENT_SHARE);
+      nextAt = now + Math.max(MIN_GAP_MS, spent * MAX_SHARE);
+      if (isStale || isLost) request();
+    };
+    later();
+  }
+
+  const scan = adapter.steps ? runSliced : run;
+
+  function request(): void {
+    if (slicing) {
+      isStale = true;
+      return;
+    }
+    if (timer !== undefined || frame !== 0) return;
+    queue();
+  }
+
+  function queue(): void {
+    timer = undefined;
+    const pause = typedAt + TYPING_MS;
     const wait = Math.max(nextAt, pause) - view.performance.now();
-    if (wait <= 0) queue();
+    if (wait <= 0) frame = view.requestAnimationFrame(scan);
     else timer = view.setTimeout(queue, wait);
   }
 
@@ -109,11 +180,32 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
     timer = view.setTimeout(run, Math.max(0, urgentAt - view.performance.now()));
   }
 
+  function runSoon(): void {
+    if (slicing) {
+      isStale = true;
+      return;
+    }
+    if (frame !== 0) return;
+    view.clearTimeout(timer);
+    const next = (): void => {
+      timer = undefined;
+      frame = view.requestAnimationFrame(scan);
+    };
+    const wait = urgentAt - view.performance.now();
+    if (wait <= 0) next();
+    else timer = view.setTimeout(next, wait);
+  }
+
   const isBlock = (node: Node): boolean =>
     node instanceof Element && (node.matches(BLOCK) || node.getElementsByTagName('*').length >= BIG_BLOCK);
 
   const isBoxChange = ({ target, type }: MutationRecord): boolean =>
     target instanceof Element && target.closest(BOX) !== null && (target.closest(TYPED) === null || (type === 'attributes' && target.matches(TYPED)));
+
+  const isTyped = ({ target }: MutationRecord): boolean => target instanceof Element && target.closest(TYPED) !== null;
+
+  const isInAnswer = ({ target }: MutationRecord): boolean =>
+    !adapter.guard && target instanceof Element && target.closest('[data-pc-region="assistantMessage"]') !== null;
 
   const isInDock = (node: EventTarget | null): boolean =>
     adapter.dock !== undefined && node instanceof Element && node.closest(adapter.dock) !== null;
@@ -126,6 +218,8 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
 
   let rootStyle = pageStyle(root);
   const observer = new MutationObserver((records) => {
+    if (!adapter.guard) records = records.filter((r) => !isTyped(r));
+    if (records.length === 0) return;
     guard?.check(records);
     const nextStyle = pageStyle(root);
     const isOurs = nextStyle === rootStyle;
@@ -136,7 +230,21 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
       if (adapter.detectDock) return runDockSoon();
     }
     const isLive = root.hasAttribute(VIEW_ATTR);
-    if (!isLive || !records.some((r) => [...r.addedNodes].some(isBlock) || (adapter.guard && isThreadChange(r)) || (adapter.settle && isBoxChange(r)))) request();
+    if (adapter.quick) {
+      const now = view.performance.now();
+      if (adapter.quick(doc, records) || !isLive) {
+        freshUntil = now + FRESH_MS;
+        freshCost = 0;
+      }
+      const isPart = (r: MutationRecord): boolean => !isInAnswer(r) && [...r.addedNodes].some((node) => node instanceof Element);
+      if (now < freshUntil && freshCost < FRESH_COST_MS && records.some(isPart) && hasBurst()) {
+        run();
+        freshCost += view.performance.now() - now;
+        return;
+      }
+    }
+    if (!isLive || !records.some((r) => (!isTyped(r) && !isInAnswer(r) && [...r.addedNodes].some(isBlock)) || (adapter.guard && isThreadChange(r)) || (adapter.settle && isBoxChange(r)))) request();
+    else if (!adapter.guard) runSoon();
     else if (hasBurst()) run();
     else if (view.performance.now() >= urgentAt) run();
     else hurry();
@@ -148,6 +256,7 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
   };
   const onInput = (): void => {
     typedAt = view.performance.now();
+    if (adapter.needsReshape?.(doc) && !runDock()) run();
   };
   view.addEventListener('resize', request);
   view.addEventListener('load', request);
@@ -169,6 +278,9 @@ export function createRescanner(adapter: SiteAdapter, doc: Document, tagger: Tag
       doc.removeEventListener('animationend', onSettled, true);
       doc.removeEventListener('input', onInput, true);
       view.cancelAnimationFrame(dockFrame);
+      view.cancelIdleCallback(idle);
+      view.cancelIdleCallback(learning);
+      slicing = false;
       view.clearTimeout(timer);
       view.cancelAnimationFrame(frame);
       root.removeAttribute(VIEW_ATTR);

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Plainchat",
-  "version": "0.13.1",
+  "version": "0.13.5",
   "description": "Gives Claude, Gemini and Google AI one plain, familiar chat look.",
   "permissions": [
     "storage"
@@ -29,9 +29,23 @@
   "content_scripts": [
     {
       "matches": [
-        "https://claude.ai/*",
-        "https://gemini.google.com/*",
-        "https://www.google.com/*"
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles/tokens.css",
+        "styles/theme.css",
+        "styles/claude.css",
+        "styles/menus.css",
+        "styles/icons.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://gemini.google.com/*"
       ],
       "js": [
         "content.js"
@@ -40,9 +54,25 @@
         "styles/tokens.css",
         "styles/theme.css",
         "styles/gemini-shell.css",
-        "styles/google.css",
-        "styles/claude.css",
         "styles/menus.css",
+        "styles/menu-hints.css",
+        "styles/icons.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles/tokens.css",
+        "styles/theme.css",
+        "styles/google.css",
+        "styles/menus.css",
+        "styles/menu-hints.css",
         "styles/icons.css"
       ],
       "run_at": "document_start"

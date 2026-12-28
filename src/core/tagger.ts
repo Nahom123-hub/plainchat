@@ -1,7 +1,26 @@
-import { REGIONS, type Detection, type RegionSelectors } from './types';
+import { REGIONS, type Detection, type Region, type RegionSelectors } from './types';
 
 export const REGION_ATTR = 'data-pc-region';
 export const PART_ATTR = 'data-pc-part';
+
+const MARKED: ReadonlySet<string> = new Set<Region>([
+  'menu', 'composerMenu', 'menuItem', 'menuHint', 'sidebarItem', 'primaryButton', 'button', 'userMessage', 'heading',
+  'codeBlock', 'iconButton', 'menuTrigger',
+]);
+
+const markOf = (region: string): string => `data-pc-in-${region.toLowerCase()}`;
+
+export function setRegion(el: Element, region: string | null): void {
+  const before = el.getAttribute(REGION_ATTR);
+  if (before === region) return;
+  if (before !== null && MARKED.has(before)) el.removeAttribute(markOf(before));
+  if (region === null) {
+    el.removeAttribute(REGION_ATTR);
+    return;
+  }
+  el.setAttribute(REGION_ATTR, region);
+  if (MARKED.has(region)) el.setAttribute(markOf(region), '');
+}
 
 interface Rule {
   readonly rank: number;
@@ -93,9 +112,7 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
 
   function render(el: Element): void {
     const rank = Math.min(tagged.get(el) ?? Infinity, detected.get(el) ?? Infinity);
-    const region = REGIONS[rank];
-    if (region === undefined) el.removeAttribute(REGION_ATTR);
-    else if (el.getAttribute(REGION_ATTR) !== region) el.setAttribute(REGION_ATTR, region);
+    setRegion(el, REGIONS[rank] ?? null);
   }
 
   function rankOf(el: Element): number | undefined {
@@ -202,20 +219,20 @@ export function createTagger(doc: Document, regions: RegionSelectors): Tagger {
         if (node.isConnected) continue;
         for (const el of [node, ...node.querySelectorAll(`[${REGION_ATTR}], [${PART_ATTR}]`)]) {
           const known = [tagged.delete(el), detected.delete(el)];
-          if (known.includes(true)) el.removeAttribute(REGION_ATTR);
+          if (known.includes(true)) setRegion(el, null);
           if (parts.delete(el)) el.removeAttribute(PART_ATTR);
         }
       }
     },
 
     clear() {
-      for (const el of [...tagged.keys(), ...detected.keys()]) el.removeAttribute(REGION_ATTR);
+      for (const el of [...tagged.keys(), ...detected.keys()]) setRegion(el, null);
       for (const el of parts.keys()) el.removeAttribute(PART_ATTR);
       tagged.clear();
       detected.clear();
       parts.clear();
       for (const el of doc.querySelectorAll(`[${REGION_ATTR}], [${PART_ATTR}]`)) {
-        el.removeAttribute(REGION_ATTR);
+        setRegion(el, null);
         el.removeAttribute(PART_ATTR);
       }
     },

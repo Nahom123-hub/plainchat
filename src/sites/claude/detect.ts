@@ -3,6 +3,7 @@ import { currentPlace } from './gate';
 import { findDock, findGreeting, markDock } from './composer';
 import { markOtherIcons, markSideIcons } from './icons';
 import { markOverlays } from './overlays';
+import { USER_TEXT } from './quick';
 import { boxOf, chain, CONTROLS, Findings, near, type Scene } from './scene';
 import { findPanels, findSide, markSide, paintBehind } from './shell';
 import { findThread } from './thread';
@@ -16,8 +17,9 @@ function markGlyphs({ doc, found }: Scene): void {
   }
 }
 
-export function detectClaude(doc: Document): Detection | null {
-  const place = currentPlace(doc);
+export function* claudeSteps(doc: Document): Generator<void, Detection | null> {
+  let place = currentPlace(doc);
+  if (place === 'home' && doc.querySelector(`${USER_TEXT}, [data-pc-region="userMessage"]`)) place = 'chat';
   if (!place || !doc.body) return null;
   const { innerWidth: width, innerHeight: height } = doc.defaultView ?? window;
   const scene: Scene = { doc, found: new Findings(), width, height };
@@ -26,11 +28,13 @@ export function detectClaude(doc: Document): Detection | null {
   const dock = place === 'page' ? null : findDock(scene, side && boxOf(side).width < width * 0.5 ? boxOf(side) : null);
   if (!side && !dock) return null;
 
+  yield;
   markGlyphs(scene);
   const skip = new Set<Element>();
   if (side) {
     skip.add(side);
     markSide(scene, side);
+    yield;
     markSideIcons(scene, side);
   }
   if (!dock) {
@@ -41,11 +45,15 @@ export function detectClaude(doc: Document): Detection | null {
   const rect = boxOf(dock.box);
   for (const panel of findPanels(scene, dock.box)) skip.add(panel);
   skip.add(dock.box);
-  const thread = place === 'chat' ? findThread(scene, dock.box, rect, skip) : { bubbles: [], answers: [] };
-  markDock(scene, dock);
+  yield;
+  const thread = place === 'chat' ? yield* findThread(scene, dock.box, rect, skip) : { bubbles: [], answers: [] };
+  yield;
+  yield* markDock(scene, dock);
+  yield;
   widen(scene, dock.box, rect.bottom);
   if (place === 'home') findGreeting(scene, dock);
   markOverlays(scene);
+  yield;
 
   const first = thread.bubbles[0] ?? thread.answers[0];
   paintBehind(scene, dock.box, rect, skip);
@@ -55,10 +63,19 @@ export function detectClaude(doc: Document): Detection | null {
     const lane = [first, ...chain(first)].find((el) => boxOf(el).width >= 420);
     const start = thread.answers[0] ?? lane;
     if (start) widen(scene, start, 0);
+    yield;
     markActions(scene, first, dock.box, rect);
   }
-  markOtherIcons(scene, side, dock.box, place === 'home' && !doc.location.pathname.startsWith('/project'), skip);
+  yield;
+  yield* markOtherIcons(scene, side, dock.box, place === 'home' && !doc.location.pathname.startsWith('/project'), skip);
   return { view: place === 'home' ? 'claude-home' : 'claude-chat', regions: found.regions, parts: found.parts };
+}
+
+export function detectClaude(doc: Document): Detection | null {
+  const steps = claudeSteps(doc);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  return step.value;
 }
 
 function markActions({ found }: Scene, first: Element, composer: Element, dock: DOMRect): void {

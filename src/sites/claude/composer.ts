@@ -1,6 +1,6 @@
 import { isFilled, isNeutral, lookAt, paintNow } from './look';
 import { markDockIcons } from './icons';
-import { measureText, shapeDock } from './row';
+import { broken, measureText, seatNew, shapeDock } from './row';
 import { boxOf, chain, CONTROLS, INPUTS, isTextLeaf, near, OVERLAYS, sameBox, type Scene } from './scene';
 
 export interface Dock {
@@ -83,7 +83,7 @@ export function clearFrame({ doc, found }: Scene, { box, input }: Dock): void {
   }
 }
 
-export function markDock(scene: Scene, dock: Dock): void {
+export function* markDock(scene: Scene, dock: Dock): Generator<void, void> {
   const { doc, found, width } = scene;
   const { box, input } = dock;
   clearFrame(scene, dock);
@@ -92,6 +92,7 @@ export function markDock(scene: Scene, dock: Dock): void {
     .filter((el) => !input.contains(el) && !el.parentElement?.closest(CONTROLS))
     .map((el) => ({ el, box: boxOf(el) }))
     .filter(({ box: own }) => own.width >= 20 && own.height >= 20 && own.height <= 44);
+  if (broken.has(box)) seatNew(box, controls);
   const lowest = Math.max(...controls.map(({ box: own }) => (own.top + own.bottom) / 2));
   const row = controls.filter(({ box: own }) => near((own.top + own.bottom) / 2, lowest, 10));
   const isRtl = (doc.defaultView ?? window).getComputedStyle(box).direction === 'rtl';
@@ -123,9 +124,11 @@ export function markDock(scene: Scene, dock: Dock): void {
   const [end, before] = [...row].sort((a, b) => (isRtl ? a.box.left - b.box.left : b.box.right - a.box.right));
   const isVoice = end !== undefined && before !== undefined && found.has('voice', end.el);
   const shape = shapeDock(scene, dock, row, isVoice ? end.el : null);
-  if (!shape) for (const name of ['bar', 'bar-in', 'bar-start', 'bar-end', 'extra']) delete found.parts[name];
+  if (!shape) for (const name of Object.keys(found.parts)) if (/^(bar|bar-in|bar-start|bar-end|extra|flat-bar|column|off-\d+)$/.test(name)) delete found.parts[name];
 
+  let count = 0;
   for (const control of doc.querySelectorAll(CONTROLS)) {
+    if (count++ % 60 === 0) yield;
     if (box.contains(control) || control.closest(OVERLAYS) || control.parentElement?.closest(CONTROLS)) continue;
     const own = boxOf(control);
     if (own.height < 20 || own.height > 48 || own.width < 20) continue;

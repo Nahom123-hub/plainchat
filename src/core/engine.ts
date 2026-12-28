@@ -70,7 +70,7 @@ function start(adapter: SiteAdapter, doc: Document): () => void {
   tagger.tagTree(root);
   const rescanner = createRescanner(adapter, doc, tagger);
   rescanner?.run();
-  const rest = adapter.turnClass === undefined ? null : restTurns(doc, adapter.turnClass);
+  const rest = adapter.rest ? restTurns(doc, adapter.rest) : null;
 
   return () => {
     observer.disconnect();

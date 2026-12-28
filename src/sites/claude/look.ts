@@ -20,7 +20,7 @@ export interface Look extends Paint {
 
 const COLOUR = /(rgba?|color|oklab|oklch|lab|lch|hsla?)\(([^)]*)\)/g;
 const NEUTRAL = 48;
-const known = new WeakMap<Element, { key: string; look: Look }>();
+export const known = new WeakMap<Element, { key: string; look: Look }>();
 
 function readColour(kind: string, body: string): { alpha: number; chroma: number; light: number } {
   const [a = 0, b = 0, c = 0, alpha = 1] = (body.match(/-?[\d.]+(?:e-?\d+)?/g) ?? []).map(Number);
@@ -75,6 +75,17 @@ export function lookAt(el: Element): Look | null {
   };
   known.set(el, { key, look });
   return look;
+}
+
+export function lookAgain(el: Element): Look | null {
+  if (!el.hasAttribute(REGION_ATTR) && !el.hasAttribute(PART_ATTR)) {
+    known.delete(el);
+    return lookAt(el);
+  }
+  const look = known.get(el)?.look;
+  const paint = paintNow(el);
+  if (look && paint.alpha > look.alpha) Object.assign(look, paint);
+  return look ?? null;
 }
 
 export const isFilled = (paint: Paint | null): boolean => paint !== null && paint.alpha >= 0.5;

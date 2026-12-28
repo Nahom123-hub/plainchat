@@ -1,0 +1,12 @@
+html[data-plainchat="on"] [data-pc-in-composermenu] :has(> [data-pc-region="menuHint"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  column-gap: var(--pc-menu-item-gap) !important;
+}
+
+html[data-plainchat="on"] [data-pc-region="composerMenu"] :has(> [data-pc-region="menuHint"]) > * {
+  flex: 0 1 auto !important;
+  width: auto !important;
+}

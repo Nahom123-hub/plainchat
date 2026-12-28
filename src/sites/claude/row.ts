@@ -23,7 +23,7 @@ const STEP = 12;
 const LIMIT = 420;
 const SLACK = 24;
 const modes = new WeakMap<Element, Mode>();
-const plans = new WeakMap<Element, Plan>();
+export const plans = new WeakMap<Element, Plan>();
 const watched = new WeakMap<Element, Element>();
 
 function textBlocks(input: Element): Element[] {
@@ -54,11 +54,15 @@ export function measureText(input: Element): { width: number; lines: number } {
 }
 
 
-function decide(box: Element): Mode {
+export function decide(box: Element): Mode {
   const plan = plans.get(box);
   if (!plan) return 'two';
   const was = modes.get(box);
-  const room = boxOf(box).width - 2 - plan.head - plan.tail;
+  const room = boxOf(box).width - 4 - plan.head - plan.tail;
+  if (was !== undefined && (plan.locked || room < 160 || (plan.input.textContent?.length ?? 0) * 2 > room)) {
+    modes.set(box, 'two');
+    return 'two';
+  }
   const { width, lines } = measureText(plan.input);
   const isTight = width > room - (was === 'two' ? SLACK : 0);
   const mode: Mode = plan.locked || room < 160 || isTight || (lines > 1 && !(was === undefined && width === 0)) ? 'two' : 'one';
@@ -66,7 +70,7 @@ function decide(box: Element): Mode {
   return mode;
 }
 
-function show(box: Element, mode: Mode): void {
+export function show(box: Element, mode: Mode): void {
   const parts = box.getAttribute(PART_ATTR)?.split(' ') ?? [];
   const now = parts.find((part) => part === 'one' || part === 'two');
   if (now && now !== mode) box.setAttribute(PART_ATTR, parts.map((part) => (part === now ? mode : part)).join(' '));
@@ -95,6 +99,22 @@ function wake(box: Element): void {
   if (icon && !more && name !== 'stop') swapPart(icon, ['ic-voice'], ['ic', 'ic-send']);
 }
 
+function handOver(records: readonly MutationRecord[]): void {
+  const gone = records.flatMap(({ target, removedNodes }) =>
+    [...removedNodes]
+      .filter((el): el is Element => el instanceof Element && !el.isConnected && /(^| )bar-(start|end)( |$)/.test(el.getAttribute(PART_ATTR) ?? ''))
+      .map((el) => ({ el, target })));
+  for (const { el, target } of gone) {
+    const next = records
+      .filter((record) => record.target === target)
+      .flatMap(({ addedNodes }) => [...addedNodes])
+      .find((node): node is Element => node instanceof Element && node.isConnected && !/(^| )bar-/.test(node.getAttribute(PART_ATTR) ?? '') && (node.matches(CONTROLS) || node.querySelector(CONTROLS) !== null));
+    if (!next) continue;
+    const parts = (el.getAttribute(PART_ATTR) ?? '').split(' ').filter((part) => /^(bar-|off-)/.test(part) || (part === 'dock-icon' && next.matches(CONTROLS)));
+    next.setAttribute(PART_ATTR, [...new Set([...(next.getAttribute(PART_ATTR)?.split(' ') ?? []), ...parts])].join(' '));
+  }
+}
+
 function watch(box: Element, input: Element): void {
   if (watched.get(box) === input) return;
   watched.set(box, input);
@@ -110,7 +130,14 @@ function watch(box: Element, input: Element): void {
     }
     if (box.hasAttribute(PART_ATTR)) show(box, decide(box));
   };
-  const edits = new MutationObserver(sync);
+  let syncFrame = 0;
+  const edits = new MutationObserver(() => {
+    if (syncFrame !== 0) return;
+    syncFrame = (doc.defaultView ?? window).requestAnimationFrame(() => {
+      syncFrame = 0;
+      sync();
+    });
+  });
   const sizes = new ResizeObserver(() => {
     const next = boxOf(box).width;
     if (near(next, width, 0.5)) return;
@@ -118,6 +145,7 @@ function watch(box: Element, input: Element): void {
     sync();
   });
   const swaps = new MutationObserver((records) => {
+    handOver(records);
     if (records.some(({ target }) => !input.contains(target))) wake(box);
   });
   swaps.observe(box, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-label'] });
@@ -139,6 +167,54 @@ function quantize(value: number): number {
   return Math.min(LIMIT, Math.ceil(value / STEP) * STEP);
 }
 
+export const broken = new WeakSet<Element>();
+const OFF_STEP = 4;
+const MAX_OFF = 240;
+const SEATED = '[data-pc-part~="bar-start"], [data-pc-part~="bar-end"]';
+
+export function seatNew(box: Element, controls: readonly { readonly el: Element; box: DOMRect }[]): void {
+  let before: { box: DOMRect } | null = null;
+  for (const item of controls) {
+    const seat = item.el.closest(SEATED);
+    if (!(seat && box.contains(seat)) && before) {
+      const { right, top, height } = before.box;
+      item.box = new DOMRect(right + 0.1, top + (height - item.box.height) / 2, item.box.width, item.box.height);
+    } else if (!seat) continue;
+    before = item;
+  }
+}
+
+function placeEach({ found }: Pick<Scene, 'found'>, box: Element, input: Element, start: readonly Item[], end: readonly Item[], isRtl: boolean): [number, number] | null {
+  const mixed = new Set<Element>();
+  const place = (items: readonly Item[], others: readonly Item[], name: 'bar-start' | 'bar-end'): number | null => {
+    const isFromLeft = (name === 'bar-start') !== isRtl;
+    const pieces = new Map<Element, Item[]>();
+    for (const item of [...items].sort((a, b) => (isFromLeft ? a.box.left - b.box.left : b.box.right - a.box.right))) {
+      let top = item.el;
+      let up = item.el.parentElement;
+      for (; up && up !== box && !up.contains(input) && !others.some(({ el }) => up?.contains(el)); up = up.parentElement) top = up;
+      for (; up && up !== box && !up.contains(input); up = up.parentElement) mixed.add(up);
+      pieces.set(top, [...(pieces.get(top) ?? []), item]);
+    }
+    const gap = name === 'bar-end' ? 8 : 4;
+    let offset = 0;
+    for (const [el, own] of pieces) {
+      if (boxOf(el).height > 64) return null;
+      const step = Math.ceil(offset / OFF_STEP) * OFF_STEP;
+      if (step > MAX_OFF) return null;
+      found.part(name, el);
+      if (step > 0) found.part(`off-${step}`, el);
+      offset = step + spanOf([...own].sort((a, b) => a.box.left - b.box.left)) + gap;
+    }
+    return Math.max(0, offset - gap);
+  };
+  const first = place(start, end, 'bar-start');
+  const last = place(end, start, 'bar-end');
+  if (first === null || last === null) return null;
+  for (const el of mixed) found.part('flat-bar', el);
+  return [first, last];
+}
+
 export function shapeDock({ doc, found }: Scene, { box, input }: Dock, row: readonly Item[], voice: Element | null): boolean {
   const view = doc.defaultView ?? window;
   const rect = boxOf(box);
@@ -150,8 +226,6 @@ export function shapeDock({ doc, found }: Scene, { box, input }: Dock, row: read
     for (let up = el.parentElement; up && up !== box && !up.contains(input); up = up.parentElement) top = up;
     if (!groups.includes(top)) groups.push(top);
   }
-  if (groups.length > 2 || groups.some((el) => el.matches(CONTROLS) && groups.length > 2 || boxOf(el).height > 64)) return false;
-
   let editor: Element = input;
   for (let up = input.parentElement; up && up !== box && !groups.some((group) => up?.contains(group)); up = up.parentElement) editor = up;
 
@@ -183,22 +257,31 @@ export function shapeDock({ doc, found }: Scene, { box, input }: Dock, row: read
   const [start, end] = isRtl ? [rightItems, leftItems] : [leftItems, rightItems];
   if (end.length === 0) return false;
   const [single, second] = groups;
-  if (groups.length === 1 && single) {
-    const isWide = boxOf(single).width >= rect.width * 0.7;
-    if (!isWide && start.length > 0) return false;
+  const isWide = groups.length === 1 && single !== undefined && boxOf(single).width >= rect.width * 0.7;
+  const isPair = groups.length === 2 && [single, second].every((group) => [start, end].some((side) => side.length > 0 && side.every(({ el }) => group?.contains(el))));
+  const isSimple = groups.every((el) => boxOf(el).height <= 64) && (isWide || isPair || (groups.length === 1 && start.length === 0)) && !broken.has(box);
+  let startSpan = spanOf(start);
+  let endSpan = spanOf(end);
+  if (!isSimple) {
+    const spans = placeEach({ found }, box, input, start, end, isRtl);
+    if (!spans) return false;
+    broken.add(box);
+    [startSpan, endSpan] = spans;
+    for (const el of outer) found.part('column', el);
+    if (/grid|flex/.test(view.getComputedStyle(box).display)) found.part('column', box);
+  } else if (groups.length === 1 && single) {
     found.part(isWide ? 'bar' : 'bar-end', single);
     for (const el of single.querySelectorAll('*')) {
       if (!el.matches(CONTROLS) && !(el instanceof SVGElement) && row.every(({ el: control }) => el.contains(control))) found.part('bar-in', el);
     }
   } else if (single && second) {
-    if (![single, second].every((group) => [start, end].some((side) => side.every(({ el }) => group.contains(el)) && side.length > 0))) return false;
     const isFirst = start.every(({ el }) => single.contains(el));
     found.part('bar-start', isFirst ? single : second);
     found.part('bar-end', isFirst ? second : single);
   }
 
-  const head = start.length > 0 ? quantize(7 + spanOf(start) + 4) : 24;
-  const tail = quantize(7 + spanOf(end) + 8 + (voice ? 40 : 0));
+  const head = start.length > 0 ? quantize(7 + startSpan + 4) : 24;
+  const tail = quantize(7 + endSpan + 8 + (voice ? 44 : 0));
   plans.set(box, { input, head, tail, locked: extras.length > 0 });
   const mode = decide(box);
   show(box, mode);

@@ -1,4 +1,5 @@
-import { isFilled, isNeutral, lookAt } from './look';
+import { isFilled, isNeutral, lookAgain, lookAt } from './look';
+import { bubbleAround, isKnownBubble, USER_TEXT } from './quick';
 import { boxOf, chain, CONTENT, CONTROLS, INPUTS, isTextLeaf, near, OVERLAYS, type Scene } from './scene';
 
 interface Span {
@@ -51,24 +52,31 @@ function firstContent(root: Element, column: Span): Element | null {
   return null;
 }
 
-function findCandidates({ doc }: Scene, column: Span, skip: ReadonlySet<Element>): { right: Element[]; left: Element[] } {
+function* findCandidates({ doc }: Scene, column: Span, skip: ReadonlySet<Element>): Generator<void, { right: Element[]; left: Element[] }> {
   const right: Element[] = [];
   const left: Element[] = [];
   const width = column.right - column.left;
   const stack: Element[] = [doc.body];
+  const marked = new Set([...doc.querySelectorAll(USER_TEXT)].map(bubbleAround));
   for (let visits = 0; stack.length > 0 && visits < 8000; visits++) {
+    if (visits % 100 === 99) yield;
     const el = stack.pop();
     if (!el || skip.has(el) || el.matches(CLOSED) || el.matches('nav, header, form')) continue;
     const box = boxOf(el);
     if (box.width > 0 && box.height > 0) {
       if (box.left >= column.right || box.right <= column.left) continue;
-      if (el.matches(CONTROLS)) continue;
+      if ((marked.has(el) || (isKnownBubble(el) && near(box.right, column.right, 44))) && !el.querySelector(INPUTS)) {
+        right.push(el);
+        continue;
+      }
+      if (el.matches(CONTROLS) && !(el.matches('[role="button"]') && el.querySelector('p'))) continue;
       if (box.width >= 32 && box.width <= width + 8 && box.height >= 28) {
-        const look = lookAt(el);
+        const isAside = near(box.right, column.right, 44) && box.left >= column.left + Math.min(40, width * 0.06);
+        let look = lookAt(el);
+        if (isAside && look && look.alpha < 0.04 && look.radius >= 8) look = lookAgain(el);
         const isMarked = el.getAttribute('data-pc-region') === 'userMessage';
         if (look && look.alpha >= 0.04 && look.chroma <= 90 && look.radius >= 8 && !el.querySelector(INPUTS) && !el.querySelector('pre, table, h1, h2, h3, iframe, video')) {
-          const isRight = near(box.right, column.right, 44) && box.left >= column.left + Math.min(40, width * 0.06);
-          if (isMarked || isRight) {
+          if (isMarked || isAside) {
             if (hasWords(el)) right.push(el);
             continue;
           }
@@ -111,16 +119,28 @@ function pickLeft(left: readonly Element[], column: Span, composer: Element): El
   return left.filter((el) => chain(el).length === depth && el.tagName === first.tagName);
 }
 
-export function findThread(scene: Scene, composer: Element, column: Span, skip: ReadonlySet<Element>): Thread {
-  const { right, left } = findCandidates(scene, column, skip);
+export function* findThread(scene: Scene, composer: Element, column: Span, skip: ReadonlySet<Element>): Generator<void, Thread> {
+  const { right, left } = yield* findCandidates(scene, column, skip);
   const isLeft = right.length === 0;
   const candidates = isLeft ? pickLeft(left, column, composer) : right;
   const { body } = scene.doc;
   const width = column.right - column.left;
   const answers: Element[] = [];
   const bubbles: Element[] = [];
-  candidates.forEach((bubble, index) => {
-    if (answers.at(-1)?.contains(bubble)) return;
+  const isAnswer = (el: Element): boolean => {
+    const box = boxOf(el);
+    return box.height >= 10 && box.width >= width * 0.5 && box.left <= column.left + width * 0.3 && firstContent(el, column) !== null;
+  };
+  const takeBefore = (root: Element, following: Element, mine: Element[]): void => {
+    for (const child of root.children) {
+      if (child === following) return;
+      if (child.contains(following)) return takeBefore(child, following, mine);
+      if (!skip.has(child) && !child.contains(composer) && isAnswer(child)) mine.push(child);
+    }
+  };
+  for (const [index, bubble] of candidates.entries()) {
+    if (index % 8 === 7) yield;
+    if (answers.at(-1)?.contains(bubble)) continue;
     bubbles.push(bubble);
     const following = candidates[index + 1];
     const mine: Element[] = [];
@@ -129,19 +149,16 @@ export function findThread(scene: Scene, composer: Element, column: Span, skip: 
       for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
         if (skip.has(next) || next.contains(composer)) continue;
         const holds = following !== undefined && next.contains(following);
-        const box = boxOf(next);
-        if (box.height >= 10 && box.width >= width * 0.5 && box.left <= column.left + width * 0.3) {
-          const content = firstContent(next, column);
-          if (content && (!holds || (following && precedes(content, following)))) mine.push(next);
-        }
+        if (!holds && isAnswer(next)) mine.push(next);
         if (holds) {
+          takeBefore(next, following, mine);
           if (mine.length === 0) break climb;
           break;
         }
       }
     }
     answers.push(...mine);
-  });
+  }
 
   if (bubbles.length === 0) {
     const lists = chain(composer);
@@ -154,8 +171,14 @@ export function findThread(scene: Scene, composer: Element, column: Span, skip: 
       if (answers.length > 0) break;
     }
   }
-  for (const bubble of bubbles) markBubble(scene, bubble, column);
-  for (const answer of answers) readAnswer(scene, answer, column);
+  for (const [index, bubble] of bubbles.entries()) {
+    if (index % 8 === 0) yield;
+    markBubble(scene, bubble, column);
+  }
+  for (const [index, answer] of answers.entries()) {
+    if (index % 8 === 0) yield;
+    readAnswer(scene, answer, column);
+  }
   return { bubbles, answers };
 }
 

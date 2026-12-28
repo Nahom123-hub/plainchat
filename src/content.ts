@@ -78,7 +78,7 @@ if (adapter) {
     apply(auto);
   });
 
-  void getAuto().then((auto) => {
+  void Promise.all([getAuto(), adapter.load?.()]).then(([auto]) => {
     if (!touched) apply(auto);
   });
 

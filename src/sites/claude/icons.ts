@@ -184,11 +184,13 @@ export function markDockIcons(scene: Scene, { start, end, hasText }: DockItems):
   if (first && found.has('dock-icon', first)) put(scene, first, nameOf(first) ?? 'plus');
 }
 
-export function markOtherIcons(scene: Scene, side: Element | null, composer: Element, isNew: boolean, panels: ReadonlySet<Element>): void {
+export function* markOtherIcons(scene: Scene, side: Element | null, composer: Element, isNew: boolean, panels: ReadonlySet<Element>): Generator<void, void> {
   const { doc, found, width } = scene;
   for (const el of found.parts['float'] ?? []) put(scene, el, 'jump');
   const corner: { el: Element; right: number }[] = [];
+  let count = 0;
   for (const el of doc.querySelectorAll('button, [role="button"], a[href]')) {
+    if (count++ % 40 === 39) yield;
     if (side?.contains(el) || composer.contains(el) || el.closest(`${INPUTS}, ${OVERLAYS}`) || [...panels].some((panel) => panel !== composer && panel.contains(el))) continue;
     const box = boxOf(el);
     if (box.width < 16 || box.width > 56 || box.height < 16 || box.height > 48 || found.has('float', el)) continue;

@@ -1,3 +1,5 @@
+import type { RestClasses } from './rest';
+
 export const REGIONS = [
   'decoration',
   'composerMenu',
@@ -41,10 +43,16 @@ export interface SiteAdapter {
   readonly id: string;
   matches(url: URL): boolean;
   readonly regions: RegionSelectors;
-  readonly turnClass?: string;
+  readonly rest?: RestClasses;
   readonly dock?: string;
   detect?(doc: Document): Detection | null;
   detectDock?(doc: Document): Detection | null;
   settle?(doc: Document): boolean;
   guard?(doc: Document, run: () => void): Guard;
+  steps?(doc: Document): Generator<void, Detection | null>;
+  quick?(doc: Document, records: readonly MutationRecord[]): boolean;
+  load?(): Promise<void>;
+  learn?(doc: Document, found: Detection): void;
+  resync?(found: Detection | null): void;
+  needsReshape?(doc: Document): boolean;
 }

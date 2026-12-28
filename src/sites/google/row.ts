@@ -27,6 +27,8 @@ interface Plan {
   readonly editor: Element;
   readonly form: Form;
   readonly targets: readonly Shift[];
+  readonly isFixed: boolean;
+  readonly room: number;
   readonly state: string;
 }
 
@@ -39,8 +41,7 @@ const TEXT_LEFT = 51;
 const TEXT_LEFT_TWO = 18;
 const SPREAD = 10;
 const MAX_CELLS = 5;
-const MAX_CHARS = 48;
-const MIN_CHARS = 40;
+const MANY_CHARS = 400;
 const VIVID = 90;
 const POPUPS = '[role="menu"], [role="dialog"], [role="listbox"], [role="tooltip"]';
 
@@ -209,7 +210,26 @@ function isLong(input: Element, was: Form | undefined, room: number): boolean {
     broken.delete(input);
     return false;
   }
-  return broken.has(input) || input.textLength > (was === 'two' ? MIN_CHARS : MAX_CHARS);
+  return broken.has(input) || !fitsLine(input, was, room);
+}
+
+let ruler: CanvasRenderingContext2D | null = null;
+
+function fitsLine(input: HTMLTextAreaElement, was: Form | undefined, room: number): boolean {
+  if (input.textLength > MANY_CHARS || input.value.includes('\n')) return false;
+  ruler ??= input.ownerDocument.createElement('canvas').getContext('2d');
+  if (!ruler) return true;
+  const style = viewOf(input).getComputedStyle(input);
+  ruler.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const width = ruler.measureText(input.value).width + input.textLength * (parseFloat(style.letterSpacing) || 0);
+  const inner = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  return width <= Math.min(room, inner) - (was === 'two' ? LINE : 2);
+}
+
+export function needsReshape(doc: Document): boolean {
+  const plan = current.get(doc);
+  if (!plan || plan.form === 'plain' || plan.isFixed || !plan.box.isConnected || !(plan.input instanceof HTMLTextAreaElement)) return false;
+  return (isLong(plan.input, plan.form, plan.room) ? 'two' : 'one') !== plan.form;
 }
 
 function listen(input: HTMLTextAreaElement): void {
@@ -325,7 +345,8 @@ export function shapeRow(scene: Scene, box: Element, input: Element): void {
   const lead = edges.left + (start.length > 0 ? TEXT_LEFT + START_STEP * (start.length - 1) + wideOf(start) : 24);
   const hasAttachment = controls.length > row.length || text.middle - rect.top > 60;
   const was = forms.get(box);
-  let form: Form = !isKnown ? 'plain' : hasAttachment || limit - lead < 160 || isLong(input, was, limit - lead) ? 'two' : 'one';
+  const isFixed = hasAttachment || limit - lead < 160;
+  let form: Form = !isKnown ? 'plain' : isFixed || isLong(input, was, limit - lead) ? 'two' : 'one';
 
   const targets: Shift[] = [];
   const push = (el: Element, x: number, y: number): void => {
@@ -347,7 +368,7 @@ export function shapeRow(scene: Scene, box: Element, input: Element): void {
   const isFar = targets.some(({ x, y }) => Math.abs(x) > 260 || Math.abs(y) > 260);
   if (isFar) form = 'plain';
   forms.set(box, form);
-  current.set(doc, { box, input, editor, form, targets: form === 'plain' ? [] : targets, state: stateOf(box, input, editor) });
+  current.set(doc, { box, input, editor, form, targets: form === 'plain' ? [] : targets, isFixed, room: limit - lead, state: stateOf(box, input, editor) });
   noteForm(box, input, `${form}${isRest ? ' rest' : ''}`, {
     isKnown, isFar, isRest, hasAttachment, spread, controls: controls.length, start: start.length, end: end.length, isLocked: locked.has(box),
     width: rect.width, height: rect.height, textLeft: text.left - rect.left, textMiddle: text.middle - rect.top, room: limit - lead,

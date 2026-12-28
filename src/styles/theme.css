@@ -54,7 +54,7 @@ html[data-plainchat="on"] [data-pc-region="sidebarItem"] {
   transition: none !important;
 }
 
-html[data-plainchat="on"] [data-pc-region="sidebarItem"] :not(svg, svg *, mat-icon, [class*="icon" i], [class*="symbol" i]) {
+html[data-plainchat="on"] [data-pc-in-sidebaritem] :not(svg, svg *, mat-icon, [class*="icon" i], [class*="symbol" i]) {
   line-height: inherit !important;
 }
 
@@ -79,15 +79,16 @@ html[data-plainchat="on"] gem-nav-list-item [data-pc-region="sidebarItem"] > .le
   height: var(--pc-item-icon) !important;
 }
 
-html[data-plainchat="on"]
-  :is([data-pc-region="sidebarItem"], [data-pc-region="primaryButton"], [data-pc-region="button"], [data-pc-region="userMessage"])
-  :not(pre, pre *, a, svg *) {
+html[data-plainchat="on"] [data-pc-in-sidebaritem] :not(pre, pre *, a, svg *),
+html[data-plainchat="on"] [data-pc-in-primarybutton] :not(pre, pre *, a, svg *),
+html[data-plainchat="on"] [data-pc-in-button] :not(pre, pre *, a, svg *),
+html[data-plainchat="on"] [data-pc-in-usermessage] :not(pre, pre *, a, svg *) {
   color: inherit !important;
 }
 
-html[data-plainchat="on"]
-  :is([data-pc-region="sidebarItem"], [data-pc-region="primaryButton"], [data-pc-region="button"])
-  :not(svg, svg *, mat-icon, [class*="icon" i], [class*="symbol" i]) {
+html[data-plainchat="on"] [data-pc-in-sidebaritem] :not(svg, svg *, mat-icon, [class*="icon" i], [class*="symbol" i]),
+html[data-plainchat="on"] [data-pc-in-primarybutton] :not(svg, svg *, mat-icon, [class*="icon" i], [class*="symbol" i]),
+html[data-plainchat="on"] [data-pc-in-button] :not(svg, svg *, mat-icon, [class*="icon" i], [class*="symbol" i]) {
   font-size: inherit !important;
   font-weight: inherit !important;
   letter-spacing: inherit !important;
@@ -119,7 +120,7 @@ html[data-plainchat="on"] [data-pc-region="heading"] {
   letter-spacing: normal !important;
 }
 
-html[data-plainchat="on"] [data-pc-region="heading"] * {
+html[data-plainchat="on"] [data-pc-in-heading] * {
   color: inherit !important;
   -webkit-text-fill-color: currentcolor !important;
   font: inherit !important;
@@ -539,7 +540,7 @@ html[data-plainchat="on"] [data-pc-region="iconButton"] {
   transition: var(--pc-transition) !important;
 }
 
-html[data-plainchat="on"] [data-pc-region="iconButton"] :is(mat-icon, svg) {
+html[data-plainchat="on"] [data-pc-in-iconbutton] :is(mat-icon, svg) {
   color: inherit !important;
 }
 
@@ -600,12 +601,12 @@ html[data-plainchat="on"] code-block .code-block.code-block {
   color: var(--pc-text) !important;
 }
 
-html[data-plainchat="on"] [data-pc-region="codeBlock"] :is(div, pre, code, .formatted-code-block-internal-container) {
+html[data-plainchat="on"] [data-pc-in-codeblock] :is(div, pre, code, .formatted-code-block-internal-container) {
   background: transparent !important;
 }
 
 html[data-plainchat="on"] pre[data-pc-region="codeBlock"],
-html[data-plainchat="on"] [data-pc-region="codeBlock"] :is(pre, code, code *) {
+html[data-plainchat="on"] [data-pc-in-codeblock] :is(pre, code, code *) {
   font-family: var(--pc-font-mono) !important;
   font-size: var(--pc-code-size) !important;
   line-height: var(--pc-code-line) !important;
@@ -2112,5 +2113,17 @@ html[data-plainchat="on"] input-area-v2 button.input-area-switch .dropdown-icon 
   html[data-plainchat="on"] .conversation-container[data-pc-rest="on"] {
     content-visibility: auto !important;
     overflow-clip-margin: 48px !important;
+  }
+
+  @supports not (-moz-appearance: none) {
+    html[data-plainchat="on"] .conversation-container .markdown [data-pc-rest]:not([data-pc-rest="never"]) {
+      contain: layout style paint !important;
+      contain-intrinsic-size: auto 100px !important;
+      overflow-clip-margin: 48px !important;
+    }
+
+    html[data-plainchat="on"] .conversation-container .markdown [data-pc-rest="on"] {
+      content-visibility: auto !important;
+    }
   }
 }

@@ -137,13 +137,13 @@ html[data-plainchat="on"][data-plainchat-theme="dark"] {
   --pc-icon: #cdcdcd;
   --pc-hover: #414141a6;
   --pc-active: #1a1a1a;
-  --pc-composer-bg: #303030;
-  --pc-composer-line: #3c3c3c;
-  --pc-composer-shadow: inset 0 0 1px #ffffff33;
+  --pc-composer-bg: #1a1a1a;
+  --pc-composer-line: #202020;
+  --pc-composer-shadow: none;
   --pc-composer-hover: #414141;
   --pc-send-bg: #2c67c5;
-  --pc-send-rest-bg: #2e4b7a;
-  --pc-send-rest-text: #989898;
+  --pc-send-rest-bg: #234170;
+  --pc-send-rest-text: #8b9098;
   --pc-send-text: #ffffff;
   --pc-primary-bg: #ffffff;
   --pc-primary-text: #0d0d0d;
